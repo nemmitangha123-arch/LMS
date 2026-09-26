@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.title }} - {{ course.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.student_dashboard') }}">Student Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.enrolled_courses') }}">My Courses</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.course_detail', course_id=course.id) }}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ subject.title }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">{{ subject.title }}</h2>
+        <p class="text-muted mb-0">{{ subject.description or 'No description' }}</p>
+    </div>
+    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">← Back to Course</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Subject Details</h5>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <strong>Title</strong>
+                <div>{{ subject.title }}</div>
+            </div>
+            <div class="col-md-4">
+                <strong>Chapters</strong>
+                <div>{{ chapters|length }}</div>
+            </div>
+            <div class="col-12">
+                <strong>Description</strong>
+                <div class="text-muted">{{ subject.description or 'No description provided.' }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <h4 class="mb-0">Chapters</h4>
+    <p class="text-muted small mb-0">Select a chapter to view notes and video lectures.</p>
+</div>
+
+{% if chapters %}
+<div class="list-group">
+    {% for chapter in chapters %}
+    <a href="{{ url_for('courses.student_chapter_detail', course_id=course.id, subject_id=subject.id, chapter_id=chapter.id) }}"
+       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>
+            <h6 class="mb-1">{{ chapter.title }}</h6>
+            <p class="mb-0 text-muted small">{{ chapter.description or 'No description' }}</p>
+        </div>
+        <span class="badge bg-light text-dark">Order {{ chapter.chapter_order }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-light">No chapters available for this subject yet.</div>
+{% endif %}
+{% endblock %}

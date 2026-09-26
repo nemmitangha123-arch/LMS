@@ -1,0 +1,80 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block admin_title %}Certificate Requests{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-1">Certificate Requests</h2>
+            <p class="text-muted mb-0">Review student requests for certificates and approve or reject them.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-warning text-dark me-2">Pending: {{ counts.pending if counts else 0 }}</span>
+            <span class="badge bg-success me-2">Approved: {{ counts.approved if counts else 0 }}</span>
+            <span class="badge bg-danger">Rejected: {{ counts.rejected if counts else 0 }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if requests %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Requested</th>
+                        <th>Status</th>
+                        <th>Reviewed</th>
+                        <th>Reviewer</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for request in requests %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ request.student_name }}</div>
+                            <div class="text-muted small">{{ request.student_email }}</div>
+                        </td>
+                        <td>{{ request.course_title }}</td>
+                        <td>{{ request.requested_at }}</td>
+                        <td>
+                            <span class="badge rounded-pill {% if request.status == 'approved' %}bg-success{% elif request.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ request.status | title }}
+                            </span>
+                        </td>
+                        <td>{{ request.reviewed_at or '—' }}</td>
+                        <td>{{ request.reviewed_by_name or '—' }}</td>
+                        <td class="text-end">
+                            {% if request.status == 'pending' %}
+                            <div class="d-flex justify-content-end gap-2">
+                                <form method="post" action="{{ url_for('admin.review_certificate_request', request_id=request.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form method="post" action="{{ url_for('admin.review_certificate_request', request_id=request.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="reject">
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">No actions available</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No certificate requests have been submitted yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

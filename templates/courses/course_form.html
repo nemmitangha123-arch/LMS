@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="mb-3">{{ form_title }}</h2>
+                <p class="text-muted mb-4">Manage course details and assign the teacher responsible for this course.</p>
+
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ action_url }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label">Course Title</label>
+                        <input type="text" name="title" class="form-control" value="{{ course.title if course else '' }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <input type="text" name="category" class="form-control" value="{{ course.category or '' }}" placeholder="Programming, Mathematics, Science">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Thumbnail URL</label>
+                        <input type="url" name="thumbnail_url" class="form-control" value="{{ course.thumbnail_url or '' }}" placeholder="https://example.com/image.jpg">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Thumbnail Upload</label>
+                        <input type="file" name="thumbnail_file" class="form-control">
+                        <div class="form-text">Optional: upload a thumbnail image instead of using a URL.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Certificate Template</label>
+                        <select name="certificate_template_id" class="form-select">
+                            <option value="">Default Design</option>
+                            {% for template in certificate_templates or [] %}
+                            <option value="{{ template.id }}" {% if course and course.certificate_template_id == template.id %}selected{% endif %}>{{ template.template_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Assign a course-specific certificate template or leave blank to use the default design.</div>
+                    </div>
+
+                    {% if not is_teacher %}
+                    <div class="mb-3">
+                        <label class="form-label">Teacher</label>
+                        <select name="instructor_id" class="form-select" required>
+                            <option value="">Select a teacher</option>
+                            {% for teacher in teachers or [] %}
+                            <option value="{{ teacher.id }}" {% if course and course.instructor_id == teacher.id %}selected{% endif %}>{{ teacher.full_name }} ({{ teacher.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    {% if not is_teacher %}
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-8">
+                            <label class="form-label" for="coursePrice">Price</label>
+                            <input type="number" id="coursePrice" name="price" class="form-control" min="0" max="99999999.99" step="0.01" inputmode="decimal"
+                                   value="{{ '%.2f'|format(course.price|float) if course and course.price is not none else '0.00' }}">
+                            <div class="form-text">Enter 0 for a free course. Paid courses require a verified UPI payment before enrollment.</div>
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="courseCurrency">Currency</label>
+                            <select id="courseCurrency" name="currency" class="form-select">
+                                <option value="INR" selected>INR (₹)</option>
+                            </select>
+                            <div class="form-text">UPI supports INR only.</div>
+                        </div>
+                    </div>
+                    {% elif course %}
+                    <div class="mb-3">
+                        <label class="form-label">Price</label>
+                        <div class="form-control-plaintext fw-semibold">
+                            {% if course.price and course.price > 0 %}{{ course.price|money(course.currency) }}{% else %}Free{% endif %}
+                        </div>
+                        <div class="form-text">Course pricing is managed by the administrator.</div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <option value="draft" {% if course and course.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="published" {% if course and course.status == 'published' %}selected{% endif %}>Published</option>
+                            <option value="archived" {% if course and course.status == 'archived' %}selected{% endif %}>Archived</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="5" required>{{ course.description if course else '' }}</textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+                        <a href="{{ url_for('courses.admin_courses') }}" class="btn btn-outline-secondary">Back</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

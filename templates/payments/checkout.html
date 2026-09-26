@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Pay &amp; Enroll — {{ course.title }}{% endblock %}
+
+{% block content %}
+<style>
+    .checkout-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+    .checkout-summary {
+        position: sticky;
+        top: calc(1rem + env(safe-area-inset-top, 0px));
+    }
+    .checkout-amount {
+        background: rgba(13, 110, 253, 0.08);
+        border: 1px solid rgba(13, 110, 253, 0.18);
+        border-radius: 0.75rem;
+        padding: 0.9rem 1rem;
+    }
+    .checkout-amount-value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--bs-primary);
+    }
+    .checkout-step + .checkout-step {
+        border-top: 1px solid var(--border-color);
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+    }
+    .checkout-step-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.85rem;
+        margin-bottom: 1.1rem;
+    }
+    .checkout-step-number {
+        flex: 0 0 auto;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--bs-primary);
+        color: #fff;
+    }
+    .checkout-step-number.is-muted {
+        background: rgba(13, 110, 253, 0.12);
+        color: var(--bs-primary);
+    }
+    .checkout-step-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin: 0.1rem 0 0.15rem;
+    }
+    .checkout-step-copy {
+        font-size: 0.875rem;
+        color: var(--muted);
+        margin: 0;
+    }
+    .checkout-qr {
+        width: 100%;
+        max-width: 200px;
+        margin: 0 auto;
+        padding: 0.6rem;
+        background: #fff;
+        border: 1px solid var(--border-color);
+        border-radius: 0.75rem;
+    }
+    .checkout-qr img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+    .checkout-pay-details {
+        display: grid;
+        gap: 0.85rem;
+        margin: 0;
+    }
+    .checkout-pay-details dt {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 0.15rem;
+    }
+    .checkout-pay-details dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+    .checkout-step .form-text {
+        color: var(--muted);
+    }
+    .checkout-upload {
+        border: 1.5px dashed var(--border-color);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        background: rgba(13, 110, 253, 0.03);
+    }
+    .checkout-upload .bi {
+        font-size: 1.5rem;
+        color: var(--bs-primary);
+    }
+    @media (max-width: 991.98px) {
+        .checkout-summary {
+            position: static;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .checkout-qr {
+            max-width: 220px;
+        }
+    }
+</style>
+
+<div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h2 class="mb-1">Pay &amp; Enroll</h2>
+        <p class="text-muted mb-0">Pay by UPI, then submit the details for verification.</p>
+    </div>
+    <a href="{{ url_for('courses.available_courses') }}" class="btn btn-sm btn-outline-secondary">Back to Available Courses</a>
+</div>
+
+{% include "payments/_flash.html" %}
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if last_rejection %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    Your previous payment for this course was rejected.
+    {% if last_rejection.admin_note %}<strong>Reason:</strong> {{ last_rejection.admin_note }}{% endif %}
+    You can submit a new payment below.
+</div>
+{% endif %}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 checkout-summary">
+            <div class="card-body p-4">
+                <div class="checkout-eyebrow mb-1">Course</div>
+                <h4 class="mb-2">{{ course.title }}</h4>
+                {% if course.description %}
+                <p class="text-muted small mb-3">{{ course.description|truncate(160) }}</p>
+                {% endif %}
+                {% if course.instructor_name %}
+                <p class="small mb-3"><i class="bi bi-person-video3 me-1 text-primary"></i>{{ course.instructor_name }}</p>
+                {% endif %}
+
+                <div class="checkout-amount d-flex align-items-end justify-content-between gap-2">
+                    <div>
+                        <div class="checkout-eyebrow">Amount to Pay</div>
+                        <div class="checkout-amount-value">{{ amount_display }}</div>
+                    </div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle">{{ course.currency or 'INR' }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                {% if not payment_configured %}
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    UPI payment details have not been configured yet. Please contact the administrator before paying.
+                </div>
+                {% else %}
+
+                <section class="checkout-step" aria-labelledby="stepPayTitle">
+                    <div class="checkout-step-header">
+                        <span class="checkout-step-number" aria-hidden="true">01</span>
+                        <div>
+                            <h3 class="checkout-step-title" id="stepPayTitle">Make Payment</h3>
+                            <p class="checkout-step-copy">Scan the QR code and pay the exact amount.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 align-items-center">
+                        {% if settings.qr_code_path %}
+                        <div class="col-md-auto">
+                            <div class="checkout-qr">
+                                <img src="{{ url_for('static', filename=settings.qr_code_path) }}" alt="UPI QR code for {{ settings.account_name or 'payment' }}">
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="col-md">
+                            <dl class="checkout-pay-details">
+                                {% if settings.upi_id %}
+                                <div>
+                                    <dt>UPI ID</dt>
+                                    <dd class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="font-monospace user-select-all" id="checkoutUpiId">{{ settings.upi_id }}</span>
+                                        <button type="button" class="btn btn-sm btn-outline-primary py-0" data-copy-target="checkoutUpiId">
+                                            <i class="bi bi-clipboard me-1" aria-hidden="true"></i><span>Copy</span>
+                                        </button>
+                                    </dd>
+                                </div>
+                                {% endif %}
+                                {% if settings.account_name %}
+                                <div>
+                                    <dt>Account Name</dt>
+                                    <dd>{{ settings.account_name }}</dd>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <dt>Amount</dt>
+                                    <dd class="fs-5 fw-bold text-primary">{{ amount_display }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+
+                    {% if settings.payment_instructions %}
+                    <p class="small text-muted mt-3 mb-0 d-flex gap-2">
+                        <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
+                        <span style="white-space: pre-line;">{{ settings.payment_instructions }}</span>
+                    </p>
+                    {% endif %}
+                </section>
+
+                <section class="checkout-step" aria-labelledby="stepSubmitTitle">
+                    <div class="checkout-step-header">
+                        <span class="checkout-step-number" aria-hidden="true">02</span>
+                        <div>
+                            <h3 class="checkout-step-title" id="stepSubmitTitle">Submit Payment Details</h3>
+                            <p class="checkout-step-copy">Enter the UTR / Transaction ID and upload your payment screenshot.</p>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{{ url_for('courses.checkout', course_id=course.id) }}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="utrNumber">UTR / Transaction ID</label>
+                            <input type="text" id="utrNumber" name="utr_number" class="form-control font-monospace" value="{{ utr_value }}"
+                                   maxlength="40" minlength="6" autocomplete="off" required placeholder="e.g. 412345678901"
+                                   aria-describedby="utrHelp">
+                            <div class="form-text" id="utrHelp">Enter the UTR or transaction/reference number shown in your UPI app.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="paymentScreenshot">Payment Screenshot</label>
+                            <div class="checkout-upload">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <i class="bi bi-image" aria-hidden="true"></i>
+                                    <div class="small text-muted" id="screenshotHelp">
+                                        PNG, JPG or WEBP · up to {{ max_screenshot_mb }} MB · visible only to administrators
+                                    </div>
+                                </div>
+                                <input type="file" id="paymentScreenshot" name="screenshot" class="form-control"
+                                       accept="image/png,image/jpeg,image/webp" required aria-describedby="screenshotHelp">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-send-check me-2" aria-hidden="true"></i>Submit Payment for Verification
+                        </button>
+                        <p class="small text-muted text-center mt-2 mb-0">
+                            <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Course access will be granted after an administrator verifies your payment.
+                        </p>
+                    </form>
+                </section>
+
+                <section class="checkout-step" aria-labelledby="stepVerifyTitle">
+                    <div class="checkout-step-header mb-0">
+                        <span class="checkout-step-number is-muted" aria-hidden="true">03</span>
+                        <div>
+                            <h3 class="checkout-step-title" id="stepVerifyTitle">Verification</h3>
+                            <p class="checkout-step-copy">
+                                Your payment is reviewed by an administrator before course access is granted.
+                                Track its status in <a href="{{ url_for('courses.student_payments') }}">My Payments</a>.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('[data-copy-target]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var target = document.getElementById(button.getAttribute('data-copy-target'));
+            var label = button.querySelector('span');
+            if (!target) { return; }
+            var text = target.textContent.trim();
+            var done = function () {
+                label.textContent = 'Copied';
+                setTimeout(function () { label.textContent = 'Copy'; }, 1500);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done).catch(function () {});
+            } else {
+                var range = document.createRange();
+                range.selectNodeContents(target);
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                label.textContent = 'Selected — press Ctrl+C';
+                setTimeout(function () { label.textContent = 'Copy'; }, 2500);
+            }
+        });
+    });
+</script>
+{% endblock %}

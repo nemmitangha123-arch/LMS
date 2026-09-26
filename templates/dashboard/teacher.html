@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+    .teacher-kpi .card-body { min-height: 0; }
+    .teacher-kpi .kpi-icon-wrap {
+        width: 2.25rem;
+        height: 2.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .dashboard-header {
+        min-height: 180px;
+    }
+    .dashboard-header .btn {
+        min-width: 140px;
+    }
+    .dashboard-panel .card-body {
+        padding: 0.85rem;
+    }
+    .dashboard-panel .card-body h5 {
+        font-size: 0.95rem;
+        margin-bottom: 0.3rem;
+    }
+    .dashboard-panel .card-body p.text-muted.small {
+        font-size: 0.72rem;
+    }
+    .dashboard-panel .list-group-item {
+        border: 0;
+        padding: 0.5rem 0;
+    }
+    .dashboard-panel .table th,
+    .dashboard-panel .table td {
+        padding: 0.5rem 0.65rem;
+        vertical-align: middle;
+    }
+    .dashboard-panel .btn-sm {
+        padding: 0.25rem 0.55rem;
+        font-size: 0.75rem;
+    }
+    .dashboard-panel .card-title {
+        font-size: 0.92rem;
+    }
+    .dashboard-panel .small {
+        font-size: 0.72rem;
+    }
+    .dashboard-panel .text-end small {
+        font-size: 0.68rem;
+    }
+    .stat-tile {
+        border-radius: 0.375rem;
+        padding: 0.35rem 0.5rem;
+    }
+    .stat-tile .icon-box {
+        width: 1.75rem;
+        height: 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+    }
+    .stat-tile .stat-value {
+        font-size: 0.95rem;
+        line-height: 1;
+    }
+    .stat-tile .stat-label {
+        font-size: 0.65rem;
+    }
+    .schedule-item .btn {
+        min-width: 110px;
+    }
+</style>
+<div class="row g-4 align-items-stretch mb-3">
+    <div class="col-12 col-xl-8">
+        <div class="card shadow-sm border-0 dashboard-header h-100">
+            <div class="card-body p-3">
+                <p class="text-muted small mb-2">Welcome back</p>
+                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+                    <div>
+                        <h2 class="h3 mb-1">{{ full_name }}</h2>
+                        <p class="text-muted mb-0">Courses, assignments, classes, and progress — all in one place.</p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('courses.list_courses') }}" class="btn btn-primary">Courses</a>
+                        <a href="{{ url_for('assignments.teacher_assignments') }}" class="btn btn-outline-primary">Assignments</a>
+                        <a href="{{ url_for('attendance.teacher_dashboard') }}" class="btn btn-outline-secondary">Attendance</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-xl-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-2">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h6 class="mb-1"><i class="bi bi-speedometer2 text-primary me-1"></i>Quick Stats</h6>
+                        <p class="text-muted small mb-0">Overview</p>
+                    </div>
+                    <span class="badge bg-light text-dark">Teacher</span>
+                </div>
+                <div class="row g-2 student-kpi">
+                    <div class="col-4">
+                        <div class="stat-tile bg-primary bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="icon-box rounded bg-primary bg-opacity-25 text-primary"><i class="bi bi-journal-bookmark"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold stat-value">{{ stats.courses_managed or 0 }}</div>
+                                <div class="text-muted stat-label">Courses</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-tile bg-success bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="icon-box rounded bg-success bg-opacity-25 text-success"><i class="bi bi-people"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold stat-value">{{ stats.students_enrolled or 0 }}</div>
+                                <div class="text-muted stat-label">Students</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-tile bg-warning bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="icon-box rounded bg-warning bg-opacity-25 text-warning"><i class="bi bi-clipboard-check"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold stat-value">{{ stats.assignments_created or 0 }}</div>
+                                <div class="text-muted stat-label">Assignments</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-tile bg-info bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="icon-box rounded bg-info bg-opacity-25 text-info"><i class="bi bi-file-earmark-text"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold stat-value">{{ stats.notes_uploaded or 0 }}</div>
+                                <div class="text-muted stat-label">Notes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-tile bg-danger bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="icon-box rounded bg-danger bg-opacity-25 text-danger"><i class="bi bi-camera-video"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold stat-value">{{ stats.videos_uploaded or 0 }}</div>
+                                <div class="text-muted stat-label">Videos</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-tile bg-secondary bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="icon-box rounded bg-secondary bg-opacity-25 text-secondary"><i class="bi bi-percent"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold stat-value">{{ stats.average_attendance_percentage or 0 }}%</div>
+                                <div class="text-muted stat-label">Attend.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-top">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="text-muted"><i class="bi bi-person-check me-1"></i>Attendance</span>
+                        <span class="fw-semibold small">{{ stats.average_attendance_percentage or 0 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.average_attendance_percentage or 0 }}%;" aria-valuenow="{{ stats.average_attendance_percentage or 0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="text-end text-muted mt-1" style="font-size: 0.7rem;">{{ stats.attendance_records or 0 }} classes recorded</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 align-items-stretch">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 dashboard-panel h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3 gap-3">
+                            <div>
+                                <h5 class="mb-1">Course Management</h5>
+                                <p class="text-muted small mb-0">Assigned courses and enrolled student counts.</p>
+                            </div>
+                            <a href="{{ url_for('courses.list_courses') }}" class="btn btn-outline-secondary btn-sm">Manage Courses</a>
+                        </div>
+                        {% if recent_courses %}
+                        <div class="table-responsive">
+                            <table class="table table-borderless align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Course</th>
+                                        <th class="text-center">Students</th>
+                                        <th class="text-center">Status</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for course in recent_courses %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ course.title }}</strong><br>
+                                            <small class="text-muted">{{ course.category or 'Uncategorized' }}</small>
+                                        </td>
+                                        <td class="text-center">{{ course.enrolled_students or 0 }}</td>
+                                        <td class="text-center text-uppercase text-muted">{{ course.status or 'N/A' }}</td>
+                                        <td class="text-end">
+                                            <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-sm btn-primary">Open</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light mb-0">No assigned courses found.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 dashboard-panel h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h5 class="mb-1">Student Analytics</h5>
+                            <p class="text-muted small mb-0">Latest enrollments and student activity.</p>
+                        </div>
+                        {% if recent_enrollments %}
+                        <div class="list-group list-group-flush">
+                            {% for enrollment in recent_enrollments %}
+                            <div class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <h6 class="mb-1">{{ enrollment.student_name }}</h6>
+                                        <p class="mb-1 text-muted small">{{ enrollment.course_title }}</p>
+                                        <p class="mb-0 small text-muted">Enrolled {{ enrollment.enrolled_at }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light mb-0">No recent enrollments yet.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 dashboard-panel h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3 gap-3">
+                            <div>
+                                <h5 class="mb-1">Assignment Review</h5>
+                                <p class="text-muted small mb-0">Recent submissions and review links.</p>
+                            </div>
+                            <a href="{{ url_for('assignments.teacher_assignments') }}" class="btn btn-outline-secondary btn-sm">Review All</a>
+                        </div>
+                        {% if recent_submissions %}
+                        <div class="list-group list-group-flush">
+                            {% for submission in recent_submissions %}
+                            <div class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <h6 class="mb-1">{{ submission.assignment_title }}</h6>
+                                        <p class="mb-1 text-muted small">{{ submission.student_name }}</p>
+                                        <p class="mb-0 small text-muted">Submitted {{ submission.submitted_at }}</p>
+                                    </div>
+                                    <span class="badge bg-{{ 'warning' if submission.status == 'submitted' else 'success' }} text-uppercase">{{ submission.status or 'N/A' }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light mb-0">No recent submissions found.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 dashboard-panel h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h5 class="mb-1">Class Schedule</h5>
+                            <p class="text-muted small mb-0">Upcoming scheduled classes across your courses.</p>
+                        </div>
+                        {% if upcoming_schedule %}
+                        <div class="list-group list-group-flush">
+                            {% for schedule in upcoming_schedule %}
+                            <div class="list-group-item px-0 py-3">
+                                <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                                    <div>
+                                        <h6 class="mb-1">{{ schedule.title }}</h6>
+                                        <p class="mb-1 text-muted small">{{ schedule.course_title }}</p>
+                                        <p class="mb-0 small text-muted">{{ schedule.class_date }} · {{ schedule.start_time or 'TBD' }} - {{ schedule.end_time or 'TBD' }}</p>
+                                    </div>
+                                    <div class="text-end">
+                                        {% if schedule.location %}
+                                    <p class="mb-1 small text-muted">{{ schedule.location }}</p>
+                                    {% endif %}
+                                    {% if schedule.meeting_link %}
+                                    <a href="{{ schedule.meeting_link }}" target="_blank" class="btn btn-sm btn-success schedule-item">Join Class</a>
+                                    {% else %}
+                                    <span class="small text-muted">Details coming soon</span>
+                                    {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light mb-0">No upcoming classes scheduled yet.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 dashboard-panel h-100">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h5 class="mb-1">Notes & Videos</h5>
+                            <p class="text-muted small mb-0">Recent content uploads in your courses.</p>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="border rounded py-2 px-2 d-flex align-items-center gap-2 teacher-kpi">
+                                    <div class="kpi-icon-wrap rounded bg-info bg-opacity-10">
+                                        <i class="bi bi-file-earmark-text text-info small" aria-hidden="true"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold lh-1 mb-0">{{ stats.notes_uploaded or 0 }}</div>
+                                        <div class="text-muted small">Notes Uploaded</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded py-2 px-2 d-flex align-items-center gap-2 teacher-kpi">
+                                    <div class="kpi-icon-wrap rounded bg-danger bg-opacity-10">
+                                        <i class="bi bi-camera-video text-danger small" aria-hidden="true"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold lh-1 mb-0">{{ stats.videos_uploaded or 0 }}</div>
+                                        <div class="text-muted small">Videos Uploaded</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% if recent_notes or recent_videos %}
+                        <div class="list-group list-group-flush">
+                            {% for note in recent_notes %}
+                            <div class="list-group-item px-0 py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ note.title }}</strong>
+                                        <div class="small text-muted">Note · {{ note.course_title }}</div>
+                                    </div>
+                                    <small class="text-muted">{{ note.uploaded_at }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% for video in recent_videos %}
+                            <div class="list-group-item px-0 py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ video.title }}</strong>
+                                        <div class="small text-muted">Video · {{ video.course_title }}</div>
+                                    </div>
+                                    <small class="text-muted">{{ video.created_at }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light mb-0">No new notes or videos uploaded recently.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

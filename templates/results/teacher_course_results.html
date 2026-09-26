@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Results - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Dashboard</h5>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('dashboard.teacher_dashboard') }}" class="list-group-item list-group-item-action">Overview</a>
+                    <a href="{{ url_for('courses.list_courses') }}" class="list-group-item list-group-item-action">My Courses</a>
+                    <a href="{{ url_for('assignments.teacher_assignments') }}" class="list-group-item list-group-item-action">Assignments</a>
+                    <a href="{{ url_for('results.teacher_dashboard') }}" class="list-group-item list-group-item-action active">Results</a>
+                    <a href="{{ url_for('courses.create_course') }}" class="list-group-item list-group-item-action">Create Course</a>
+                    <a href="{{ url_for('courses.list_courses') }}" class="list-group-item list-group-item-action">Manage Content</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-9">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <p class="text-muted small mb-1">Results Management</p>
+                        <h2 class="mb-1">{{ course.title }}</h2>
+                        <p class="text-muted mb-0">Enter marks for enrolled students and review published results.</p>
+                    </div>
+                    <a href="{{ url_for('results.teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Results</a>
+                </div>
+            </div>
+        </div>
+
+        {% if message %}
+        <div class="alert alert-success">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Enter Marks</h5>
+                <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3 align-items-end mb-4">
+                        <div class="col-sm-6 col-md-4">
+                            <label class="form-label">Exam Title</label>
+                            <input type="text" name="exam_title" class="form-control" value="{{ exam_title }}" required>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <label class="form-label">Total Marks</label>
+                            <input type="number" name="total_marks" class="form-control" value="{{ total_marks or '100' }}" min="1" step="0.5" {% if subjects %}readonly{% endif %} required>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <button type="submit" class="btn btn-primary">Save Marks</button>
+                        </div>
+                    </div>
+
+                    {% if subjects %}
+                    <div class="mb-4">
+                        <h6 class="mb-3">Subject Max Marks</h6>
+                        <div class="row g-3">
+                            {% for subject in subjects %}
+                            <div class="col-sm-6 col-md-4 col-lg-3">
+                                <label class="form-label">{{ subject.title }}</label>
+                                <input
+                                    type="number"
+                                    name="subject_total_{{ subject.id }}"
+                                    class="form-control"
+                                    value="{{ subject_totals.get(subject.id, '') }}"
+                                    min="0"
+                                    step="0.5"
+                                    placeholder="Max marks"
+                                >
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if students %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Email</th>
+                                    {% if subjects %}
+                                    {% for subject in subjects %}
+                                    <th class="text-center">{{ subject.title }}</th>
+                                    {% endfor %}
+                                    {% else %}
+                                    <th class="text-center">Marks Obtained</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                {% set existing = existing_marks.get(student.student_id) %}
+                                <tr>
+                                    <td>{{ student.full_name }}</td>
+                                    <td>{{ student.email }}</td>
+                                    {% if subjects %}
+                                    {% for subject in subjects %}
+                                    <td class="text-center" style="max-width: 120px;">
+                                        <input
+                                            type="number"
+                                            name="subject_{{ student.student_id }}_{{ subject.id }}"
+                                            class="form-control form-control-sm mx-auto text-center"
+                                            value="{{ (existing_subject_marks.get(student.student_id) or {}).get(subject.id, '') }}"
+                                            min="0"
+                                            max="{{ subject_totals.get(subject.id, 100) }}"
+                                            step="0.5"
+                                            placeholder="-"
+                                        >
+                                    </td>
+                                    {% endfor %}
+                                    {% else %}
+                                    <td class="text-center" style="max-width: 160px;">
+                                        <input
+                                            type="number"
+                                            name="obtained_{{ student.student_id }}"
+                                            class="form-control form-control-sm mx-auto text-center"
+                                            value="{{ existing.obtained_marks if existing else '' }}"
+                                            min="0"
+                                            max="{{ existing.total_marks if existing else total_marks or 100 }}"
+                                            step="0.5"
+                                            placeholder="-"
+                                        >
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light mb-0">No active students are enrolled in this course.</div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <h5 class="mb-0">Published Results</h5>
+                    <p class="text-muted small mb-0">All student marks recorded for this course.</p>
+                </div>
+                {% if course_results %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Email</th>
+                                <th>Exam</th>
+                                <th class="text-center">Obtained</th>
+                                <th class="text-center">Total</th>
+                                <th class="text-center">Grade</th>
+                                <th class="text-end">Published</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in course_results %}
+                            <tr>
+                                <td>{{ result.student_name }}</td>
+                                <td>{{ result.email }}</td>
+                                <td>{{ result.exam_title }}</td>
+                                <td class="text-center">{{ result.obtained_marks }}</td>
+                                <td class="text-center">{{ result.total_marks }}</td>
+                                <td class="text-center">{{ result.grade or '-' }}</td>
+                                <td class="text-end text-muted small">{{ result.published_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No results have been published for this course yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Note{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Edit Note</h2>
+    <p class="text-muted mb-0">Update note details and replace file if needed.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('courses.edit_note', note_id=note.id) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" class="form-control" value="{{ note.title }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="3">{{ note.description or '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Chapter</label>
+                <select name="chapter_id" class="form-select">
+                    <option value="">(No chapter)</option>
+                    {% for subject in subjects %}
+                        {% for chapter in chapters_by_subject.get(subject.id, []) %}
+                            <option value="{{ chapter.id }}" {% if note.chapter_id == chapter.id %}selected{% endif %}>{{ subject.title }} / {{ chapter.title }}</option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Replace File (optional)</label>
+                <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx,.ppt,.pptx">
+                <div class="form-text">Current: <a href="{{ note.file_path }}" target="_blank">Open current file</a></div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

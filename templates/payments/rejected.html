@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Rejected{% endblock %}
+
+{% block content %}
+{% include "payments/_flash.html" %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5 text-center">
+                <div class="fs-1 text-danger mb-2"><i class="bi bi-x-circle"></i></div>
+                <h2 class="mb-2">Payment rejected</h2>
+                <p class="text-muted mb-3">Your payment was rejected. Please check the payment details.</p>
+
+                {% if payment.admin_note %}
+                <div class="alert alert-danger text-start"><strong>Reason:</strong> {{ payment.admin_note }}</div>
+                {% endif %}
+
+                <ul class="list-group list-group-flush text-start mb-4">
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Course</span><span class="fw-semibold">{{ payment.course_title }}</span></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Amount</span><span class="fw-semibold">{{ amount_display }}</span></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">UTR / Transaction ID</span><span class="font-monospace">{{ payment.utr_number }}</span></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Reviewed</span><span>{{ payment.verified_at or '—' }}</span></li>
+                    <li class="list-group-item d-flex justify-content-between"><span class="text-muted">Status</span><span class="badge bg-danger">Rejected</span></li>
+                </ul>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="{{ url_for('courses.checkout', course_id=payment.course_id) }}" class="btn btn-primary">Submit a New Payment</a>
+                    <a href="{{ url_for('courses.student_payments') }}" class="btn btn-outline-secondary">Back to My Payments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

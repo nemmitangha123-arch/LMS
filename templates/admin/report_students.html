@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Student Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">Student Report</h2>
+        <p class="text-muted mb-0">Read-only summary of all students and enrollments.</p>
+    </div>
+    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-secondary btn-sm">Back to Reports</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Account Status</th>
+                        <th>Total Enrollments</th>
+                        <th>Active</th>
+                        <th>Completed</th>
+                        <th>Registered</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td><strong>{{ row.full_name }}</strong></td>
+                        <td>{{ row.email }}</td>
+                        <td>{{ row.phone or '—' }}</td>
+                        <td><span class="badge bg-{{ 'success' if row.status == 'active' else 'warning' }} text-uppercase">{{ row.status }}</span></td>
+                        <td>{{ row.total_enrollments }}</td>
+                        <td>{{ row.active_enrollments or 0 }}</td>
+                        <td>{{ row.completed_enrollments or 0 }}</td>
+                        <td>{{ row.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No student data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

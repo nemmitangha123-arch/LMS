@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="mb-3">Edit Profile</h2>
+                <p class="text-muted">Update your name and email address.</p>
+
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                {% if success %}
+                <div class="alert alert-success">{{ success }}</div>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('profile.edit') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-4 d-flex flex-column flex-md-row align-items-start gap-4">
+                        <div class="text-center">
+                            <img src="{{ user.profile_photo or url_for('static', filename='images/default-avatar.svg') }}"
+                                 class="rounded-circle border shadow-sm mb-2" width="120" height="120" alt="Profile photo"
+                                 style="object-fit: cover;">
+                            <div class="text-muted small">Current profile photo</div>
+                        </div>
+                        <div class="flex-fill">
+                            <div class="mb-3">
+                                <label for="profile_photo" class="form-label">Upload profile photo</label>
+                                <input type="file" class="form-control" id="profile_photo" name="profile_photo"
+                                       accept=".jpg,.jpeg,.png,.webp">
+                                <div class="form-text">Supported formats: JPG, JPEG, PNG, WEBP. Max size 2 MB.</div>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" value="1" id="remove_photo" name="remove_photo">
+                                <label class="form-check-label" for="remove_photo">Remove current photo</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Full name</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name"
+                               value="{{ user.full_name }}" required autofocus>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email address</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ user.email }}" required>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <a href="{{ url_for('profile.view') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

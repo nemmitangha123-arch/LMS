@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Course Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">Course Report</h2>
+        <p class="text-muted mb-0">Read-only overview of all courses and related counts.</p>
+    </div>
+    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-secondary btn-sm">Back to Reports</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course</th>
+                        <th>Category</th>
+                        <th>Instructor</th>
+                        <th>Status</th>
+                        <th>Enrollments</th>
+                        <th>Active Enrollments</th>
+                        <th>Assignments</th>
+                        <th>Exams</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td><strong>{{ row.title }}</strong></td>
+                        <td>{{ row.category or '—' }}</td>
+                        <td>{{ row.instructor_name or 'Unassigned' }}</td>
+                        <td><span class="badge bg-{{ 'success' if row.status == 'published' else 'warning' if row.status == 'draft' else 'secondary' }} text-uppercase">{{ row.status }}</span></td>
+                        <td>{{ row.total_enrollments }}</td>
+                        <td>{{ row.active_enrollments or 0 }}</td>
+                        <td>{{ row.assignment_count }}</td>
+                        <td>{{ row.exam_count }}</td>
+                        <td>{{ row.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">No courses found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

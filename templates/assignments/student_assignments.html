@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}My Assignments{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">My Assignments</h2>
+    <p class="text-muted mb-0">Submit your work and check the status for assignments in your enrolled courses.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if assignments %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Assignment</th>
+                        <th>Course</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Submission</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in assignments %}
+                    <tr>
+                        <td>{{ item.title }}</td>
+                        <td>{{ item.course_title }}</td>
+                        <td>{{ item.due_date }}</td>
+                        <td><span class="badge bg-secondary text-uppercase">{{ item.submission_status or 'Not Submitted' }}</span></td>
+                        <td>
+                            {% if item.submission_id %}
+                            <a href="{{ url_for('assignments.student_download_submission', submission_id=item.submission_id) }}" class="btn btn-sm btn-outline-primary">Download</a>
+                            {% else %}
+                            <form method="post" action="{{ url_for('assignments.submit_assignment', assignment_id=item.id) }}" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="file" name="submission_file" class="form-control form-control-sm" required>
+                                <button type="submit" class="btn btn-sm btn-primary">Upload</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.marks_obtained is not none %}
+                            {{ item.marks_obtained }} / {{ item.max_marks }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6">
+                            <div class="text-muted small">{{ item.instructions }}</div>
+                            {% if item.feedback %}
+                            <div class="mt-2"><strong>Feedback:</strong> {{ item.feedback }}</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No assignments are available for your enrolled courses.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

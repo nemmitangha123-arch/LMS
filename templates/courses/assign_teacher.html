@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Teachers{% endblock %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="mb-3">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} mb-2">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.admin_courses') }}">Course Management</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.admin_course_detail', course_id=course.id) }}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Teachers</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="mb-2">Assigned Teachers</h2>
+                <p class="text-muted mb-4">Teachers assigned to <strong>{{ course.title }}</strong>.</p>
+
+                {% if course_teachers %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Assigned</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for teacher in course_teachers %}
+                            <tr>
+                                <td>{{ teacher.full_name }}</td>
+                                <td>{{ teacher.email }}</td>
+                                <td>
+                                    {% if teacher.is_primary %}
+                                    <span class="badge bg-primary">Primary</span>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">Co-teacher</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ teacher.assigned_at }}</td>
+                                <td class="text-end">
+                                    <form method="post" action="{{ url_for('courses.admin_remove_course_teacher', course_id=course.id, teacher_id=teacher.teacher_id) }}" class="d-inline" onsubmit="return confirm('Remove this teacher from the course?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="redirect_to" value="assign_teacher">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No teachers assigned yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Add Teacher</h5>
+
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                {% if available_teachers %}
+                <form method="post" action="{{ url_for('courses.assign_teacher', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="add">
+                    <div class="mb-3">
+                        <label class="form-label">Teacher</label>
+                        <select name="teacher_id" class="form-select" required>
+                            <option value="">Select a teacher</option>
+                            {% for teacher in available_teachers %}
+                            <option value="{{ teacher.id }}">{{ teacher.full_name }} ({{ teacher.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Assign Teacher</button>
+                </form>
+                {% else %}
+                <p class="text-muted mb-0">All active teachers are already assigned to this course.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if course_teachers|length > 1 %}
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Set Primary Instructor</h5>
+                <p class="text-muted small">The primary instructor is shown as the main course contact.</p>
+                <form method="post" action="{{ url_for('courses.assign_teacher', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="set_primary">
+                    <div class="mb-3">
+                        <select name="teacher_id" class="form-select" required>
+                            <option value="">Select primary instructor</option>
+                            {% for teacher in course_teachers %}
+                            <option value="{{ teacher.teacher_id }}" {% if teacher.is_primary %}selected{% endif %}>{{ teacher.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary">Update Primary</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{{ url_for('courses.admin_course_detail', course_id=course.id) }}" class="btn btn-outline-secondary">Back to Course Details</a>
+</div>
+{% endblock %}

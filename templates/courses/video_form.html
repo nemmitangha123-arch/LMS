@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Video{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Edit Video</h2>
+    <p class="text-muted mb-0">Update video details and YouTube URL.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('courses.edit_video', video_id=video.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" class="form-control" value="{{ video.title }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">YouTube URL</label>
+                <input type="url" name="youtube_url" class="form-control" value="{{ video.youtube_url or '' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Duration (seconds)</label>
+                <input type="number" name="duration_seconds" class="form-control" value="{{ video.duration_seconds or '' }}" min="0">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="3">{{ video.description or '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Chapter</label>
+                <select name="chapter_id" class="form-select">
+                    <option value="">(No chapter)</option>
+                    {% for subject in subjects %}
+                        {% for chapter in chapters_by_subject.get(subject.id, []) %}
+                            <option value="{{ chapter.id }}" {% if video.chapter_id == chapter.id %}selected{% endif %}>{{ subject.title }} / {{ chapter.title }}</option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

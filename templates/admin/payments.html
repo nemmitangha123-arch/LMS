@@ -1,0 +1,112 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block admin_title %}Payments{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <h2 class="mb-1">Payments</h2>
+            <p class="text-muted mb-0">Verify each UPI payment in the receiving bank/UPI account before approving it.</p>
+        </div>
+        <div class="text-lg-end">
+            <span class="badge bg-warning text-dark me-2">Pending: {{ counts.pending }}</span>
+            <span class="badge bg-success me-2">Approved: {{ counts.approved }}</span>
+            <span class="badge bg-danger me-2">Rejected: {{ counts.rejected }}</span>
+            <span class="badge bg-primary">Approved revenue: {{ revenue_display }}</span>
+        </div>
+    </div>
+</div>
+
+{% include "payments/_flash.html" %}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for key, label in [('all', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected')] %}
+    <a href="{{ url_for('admin.payments', status=key) }}" class="btn btn-sm {% if status_filter == key %}btn-primary{% else %}btn-outline-primary{% endif %}">
+        {{ label }}
+        {% if key == 'pending' and counts.pending %}<span class="badge bg-warning text-dark ms-1">{{ counts.pending }}</span>{% endif %}
+    </a>
+    {% endfor %}
+    <a href="{{ url_for('admin.payment_settings') }}" class="btn btn-sm btn-outline-secondary ms-auto"><i class="bi bi-gear me-1"></i>Payment Settings</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if payments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Amount</th>
+                        <th>UTR</th>
+                        <th>Submitted At</th>
+                        <th>Status</th>
+                        <th>Screenshot</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr class="{% if payment.status == 'pending' %}table-warning{% endif %}">
+                        <td>
+                            <div class="fw-semibold">{{ payment.student_name }}</div>
+                            <div class="text-muted small">{{ payment.student_email }}</div>
+                        </td>
+                        <td>{{ payment.course_title }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ payment.amount_display }}</div>
+                            {% if payment.price_changed %}
+                            <div class="small text-danger">Course price is now {{ payment.current_price|money(payment.current_currency) }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="font-monospace small">{{ payment.utr_number }}</td>
+                        <td class="small">{{ payment.created_at }}</td>
+                        <td>
+                            <span class="badge rounded-pill {% if payment.status == 'approved' %}bg-success{% elif payment.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ payment.status|title }}
+                            </span>
+                            {% if payment.verified_at %}
+                            <div class="small text-muted mt-1">{{ payment.verified_at }}{% if payment.verified_by_name %} by {{ payment.verified_by_name }}{% endif %}</div>
+                            {% endif %}
+                            {% if payment.admin_note %}
+                            <div class="small text-danger mt-1">{{ payment.admin_note }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('courses.payment_screenshot', payment_id=payment.id) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-image me-1"></i>View Screenshot
+                            </a>
+                        </td>
+                        <td class="text-end" style="min-width: 260px;">
+                            {% if payment.status == 'pending' %}
+                            <form method="post" action="{{ url_for('admin.review_payment', payment_id=payment.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Approve this payment? Only approve after confirming the money was received in your UPI/bank account.');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="action" value="approve">
+                                <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                                <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.review_payment', payment_id=payment.id) }}" class="d-flex gap-2 justify-content-end mt-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="action" value="reject">
+                                <input type="hidden" name="status_filter" value="{{ status_filter }}">
+                                <input type="text" name="admin_note" class="form-control form-control-sm" maxlength="500" placeholder="Rejection reason (optional)">
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted small">No actions available</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No payments found{% if status_filter != 'all' %} with status "{{ status_filter }}"{% endif %}.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+{% include "payments/_flash.html" %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">{{ course.title }}</h2>
+        <p class="text-muted mb-0">{{ course.description }}</p>
+    </div>
+    <div>
+        {% if is_instructor %}
+        <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">Manage Content</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_student %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="row gx-4 gy-4">
+            <div class="col-lg-8">
+                <div class="mb-3">
+                    <h6 class="mb-2">Certificate Eligibility</h6>
+                    <p class="mb-2 text-muted">Track your eligibility for a course completion certificate.</p>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>Attendance</strong>
+                        </div>
+                        <small class="text-muted">{{ course_progress.attendance_percentage }}%</small>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: {{ course_progress.attendance_percentage }}%;" aria-valuenow="{{ course_progress.attendance_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>Assignments</strong>
+                        </div>
+                        <small class="text-muted">{{ course_progress.assignment_percentage }}%</small>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ course_progress.assignment_percentage }}%;" aria-valuenow="{{ course_progress.assignment_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>Exams</strong>
+                        </div>
+                        <small class="text-muted">{{ course_progress.exam_completion_percentage }}%</small>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: {{ course_progress.exam_completion_percentage }}%;" aria-valuenow="{{ course_progress.exam_completion_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                {# Certificate completion is based on assignment %, attendance % and exam completion % (weights 40/30/30)
+                   This value is for display only; eligibility logic remains separate. #}
+                {% set cert_completion = (course_progress.assignment_percentage * 0.4) + (course_progress.attendance_percentage * 0.3) + (course_progress.exam_completion_percentage * 0.3) %}
+                {% if course_progress.certificate_eligible %}
+                    {% set cert_display = 100.0 %}
+                {% else %}
+                    {% set cert_display = cert_completion if cert_completion <= 100 else 100 %}
+                {% endif %}
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>Overall Completion</strong>
+                        </div>
+                        <small class="text-muted">{{ cert_display|round(2) }}%</small>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ cert_display }}%;" aria-valuenow="{{ cert_display }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+
+                <div class="row row-cols-1 g-3 border-top pt-3">
+                    <div class="col">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-5 {% if course_progress.attendance_percentage >= 75 %}text-success{% else %}text-danger{% endif %}">
+                                {% if course_progress.attendance_percentage >= 75 %}✓{% else %}✗{% endif %}
+                            </span>
+                            <span>Attendance ≥ 75%
+                                <small class="text-muted">({{ course_progress.attendance_percentage }}%)</small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-5 {% if course_progress.all_assignments_submitted %}text-success{% else %}text-danger{% endif %}">
+                                {% if course_progress.all_assignments_submitted %}✓{% else %}✗{% endif %}
+                            </span>
+                            <span>All assignments submitted
+                                <small class="text-muted">({{ course_progress.submitted_assignments }}/{{ course_progress.total_assignments }})</small>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-5 {% if course_progress.exam_completion_percentage == 100 %}text-success{% else %}text-danger{% endif %}">
+                                {% if course_progress.exam_completion_percentage == 100 %}✓{% else %}✗{% endif %}
+                            </span>
+                            <span>Exams completed
+                                <small class="text-muted">({{ course_progress.submitted_exams }}/{{ course_progress.total_exams }})</small>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-light mt-3 p-3 border" style="font-size: 0.9rem;">
+                    {% if certificate_record %}
+                        <i class="bi bi-check-circle text-success"></i> <strong>Certificate Status:</strong> You have been awarded a certificate for completing this course.
+                    {% elif certificate_request and certificate_request.status == 'pending' %}
+                        <i class="bi bi-clock-history text-warning"></i> <strong>Status:</strong> Your certificate request is pending admin review.
+                    {% elif certificate_request and certificate_request.status == 'rejected' %}
+                        <i class="bi bi-x-circle text-danger"></i> <strong>Status:</strong> Your certificate request was not approved.
+                    {% elif course_progress.certificate_eligible %}
+                        <i class="bi bi-check-circle text-success"></i> <strong>Eligible for Certificate:</strong> You meet all requirements!
+                    {% else %}
+                        <i class="bi bi-info-circle text-warning"></i> <strong>Not Yet Eligible:</strong>
+                        {% if course_progress.attendance_percentage < 75 %}
+                            <br>• Attendance is below 75%
+                        {% endif %}
+                        {% if not course_progress.all_assignments_submitted %}
+                            <br>• Not all assignments have been submitted
+                        {% endif %}
+                        {% if course_progress.exam_completion_percentage < 100 %}
+                            <br>• Not all exams have been completed
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4">
+                        <h6 class="mb-3">Certificate Status</h6>
+                        
+                        {% if certificate_record %}
+                            <div class="badge bg-success mb-3">Approved & Issued</div>
+                            <p class="mb-3 text-success small"><i class="bi bi-check-circle"></i> Your certificate has been approved and is ready to download.</p>
+                            <a href="{{ url_for('courses.certificate_detail', certificate_id=certificate_record.id) }}" class="btn btn-success w-100">View Certificate</a>
+                        
+                        {% elif certificate_request and certificate_request.status == 'pending' %}
+                            <div class="badge bg-warning text-dark mb-3">Pending Approval</div>
+                            <p class="mb-3 text-warning small"><i class="bi bi-clock-history"></i> Your certificate request has been submitted and is awaiting admin review.</p>
+                            <button class="btn btn-outline-warning w-100" disabled>Awaiting Approval</button>
+                        
+                        {% elif certificate_request and certificate_request.status == 'rejected' %}
+                            <div class="badge bg-danger mb-3">Request Rejected</div>
+                            <p class="mb-3 text-danger small"><i class="bi bi-x-circle"></i> Your certificate request was not approved. Please review the requirements.</p>
+                            <button class="btn btn-outline-danger w-100" disabled>Request Rejected</button>
+                        
+                        {% elif course_progress.certificate_eligible %}
+                            <div class="badge bg-success mb-3">Eligible</div>
+                            <p class="mb-3 text-success small"><i class="bi bi-check-circle"></i> You meet all requirements for a completion certificate!</p>
+                            <form method="post" action="{{ url_for('courses.request_certificate', course_id=course.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-primary w-100">Request Certificate</button>
+                            </form>
+                        
+                        {% else %}
+                            <div class="badge bg-secondary mb-3">Not Eligible</div>
+                            <p class="mb-3 text-muted small">You do not yet meet all requirements:</p>
+                            <ul class="small mb-3">
+                                {% if course_progress.attendance_percentage < 75 %}
+                                <li class="text-danger"><i class="bi bi-x-circle"></i> Attendance is {{ course_progress.attendance_percentage }}% (need ≥75%)</li>
+                                {% endif %}
+                                {% if not course_progress.all_assignments_submitted %}
+                                <li class="text-danger"><i class="bi bi-x-circle"></i> Submit all assignments ({{ course_progress.submitted_assignments }}/{{ course_progress.total_assignments }})</li>
+                                {% endif %}
+                                {% if course_progress.exam_completion_percentage < 100 %}
+                                <li class="text-danger"><i class="bi bi-x-circle"></i> Complete all exams ({{ course_progress.submitted_exams }}/{{ course_progress.total_exams }})</li>
+                                {% endif %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    {% if not is_student %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Notes</h5>
+                {% if notes %}
+                <div class="list-group">
+                    {% for note in notes %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">{{ note.title }}</h6>
+                                <p class="mb-2 text-muted small">{{ note.description or 'No description' }}</p>
+                                <p class="mb-0 small text-muted">Uploaded: {{ note.uploaded_at }}</p>
+                                {% if note.summary %}
+                                <div class="alert alert-light border mt-3 mb-0 small">
+                                    <strong>Summary</strong>
+                                    <p class="mb-0 mt-2">{{ note.summary }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="btn-group">
+                                <a href="{{ url_for('courses.download_note', note_id=note.id) }}" class="btn btn-sm btn-primary">Download</a>
+                                <a href="{{ note.file_path }}" target="_blank" class="btn btn-sm btn-outline-secondary">Open</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No notes available for this course.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-lg-{% if is_student %}12{% else %}6{% endif %}">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">{% if is_student %}Course Content{% else %}Video Lectures{% endif %}</h5>
+                {% if is_student and subjects %}
+                <p class="text-muted small mb-3">Browse notes and videos by subject and chapter.</p>
+                <div class="list-group">
+                    {% for subject in subjects %}
+                    <a href="{{ url_for('courses.student_subject_detail', course_id=course.id, subject_id=subject.id) }}"
+                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">{{ subject.title }}</h6>
+                            <p class="mb-0 text-muted small">{{ subject.description or 'No description' }}</p>
+                        </div>
+                        <span class="badge bg-primary">{{ chapters_by_subject.get(subject.id, [])|length }} chapters</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% elif is_student %}
+                <div class="alert alert-light mb-0">No subjects available for this course yet.</div>
+                {% elif is_instructor %}
+                <p class="text-muted small mb-3">Manage video lectures from the course content page.</p>
+                <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-sm btn-outline-primary">Manage Content</a>
+                {% else %}
+                <div class="alert alert-light mb-0">Video lectures are organized by subject and chapter.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-0">Upcoming Classes</h5>
+                        <p class="text-muted small mb-0">Upcoming scheduled classes for this course.</p>
+                    </div>
+                </div>
+                {% if upcoming_classes %}
+                <div class="list-group list-group-flush">
+                    {% for cls in upcoming_classes %}
+                    {% set meeting_link = cls.meeting_link or (cls.location if cls.location and cls.location.lower().startswith('https://') else none) %}
+                    <div class="list-group-item py-3">
+                        <div class="row align-items-center">
+                            <div class="col-lg-8">
+                                <h6 class="mb-1">{{ cls.title }}</h6>
+                                <p class="mb-1 text-muted small">
+                                    {{ cls.class_date }}{% if cls.start_time %} · {{ cls.start_time }}{% endif %}{% if cls.end_time %} - {{ cls.end_time }}{% endif %}
+                                </p>
+                                <p class="mb-1 text-muted small">Teacher: {{ cls.teacher_name or 'Instructor' }}</p>
+                                {% if meeting_link %}
+                                <p class="mb-0 text-muted small">
+                                    <a href="{{ meeting_link }}" target="_blank" rel="noopener noreferrer">{{ meeting_link }}</a>
+                                </p>
+                                {% endif %}
+                            </div>
+                            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                                {% if meeting_link %}
+                                <a href="{{ meeting_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success">Join Class</a>
+                                {% else %}
+                                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Join Class</button>
+                                <p class="small text-muted mb-0 mt-2">Meeting link not available yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No upcoming classes have been scheduled yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

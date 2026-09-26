@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}My Marksheets{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">My Marksheets</h2>
+    <p class="text-muted mb-0">View and download marksheets for your published results.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if results %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Course</th>
+                        <th>Exam</th>
+                        <th class="text-center">Score</th>
+                        <th class="text-center">Grade</th>
+                        <th class="text-center">Status</th>
+                        <th>Published</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.course_title }}</td>
+                        <td>{{ result.exam_title }}</td>
+                        <td class="text-center">{{ result.obtained_marks }} / {{ result.total_marks }}</td>
+                        <td class="text-center">{{ result.grade or '-' }}</td>
+                        <td class="text-center">{{ result.result_status }}</td>
+                        <td>{{ result.published_at }}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('results.view_marksheet', result_id=result.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="{{ url_for('results.download_marksheet_pdf', result_id=result.id) }}" class="btn btn-sm btn-primary">Download PDF</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No published results are available yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

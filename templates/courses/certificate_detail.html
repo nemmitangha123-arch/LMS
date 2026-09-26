@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Certificate Details{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+        <div>
+            <h2 class="mb-1">Certificate Preview</h2>
+            <p class="text-muted mb-0">Review the actual issued certificate before downloading.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('courses.student_certificates') }}" class="btn btn-outline-primary btn-sm">Back to Certificates</a>
+            <a href="{{ url_for('courses.download_certificate', certificate_id=certificate.id) }}" class="btn btn-primary btn-sm">Download PDF</a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="row gy-3 align-items-center">
+            <div class="col-md-8">
+                <h4 class="mb-1">{{ certificate.course_title }}</h4>
+                <p class="mb-2 text-muted">Issued to <strong>{{ certificate.student_name }}</strong></p>
+                <p class="mb-0"><strong>{{ certificate.template_name or 'Default Template' }}</strong></p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="badge bg-success mb-3">Issued</span>
+                <dl class="row mb-0 justify-content-end">
+                    <dt class="col-6 text-muted">Certificate Number</dt>
+                    <dd class="col-6 mb-2">{{ certificate.certificate_number }}</dd>
+                    <dt class="col-6 text-muted">Issue Date</dt>
+                    <dd class="col-6 mb-0">{{ certificate.issue_date }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="pdf-preview-container">
+            <iframe src="{{ url_for('courses.certificate_file', certificate_id=certificate.id) }}" title="Certificate PDF preview"></iframe>
+        </div>
+    </div>
+</div>
+
+<style>
+.pdf-preview-container {
+    width: 100%;
+    min-height: 900px;
+    background-color: #ffffff;
+}
+.pdf-preview-container iframe {
+    width: 100%;
+    height: 100%;
+    min-height: 600px;
+    border: none;
+    display: block;
+}
+@media (max-width: 767.98px) {
+    .pdf-preview-container {
+        min-height: 600px;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Available Courses{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h2 class="mb-1">Available Courses</h2>
+        <p class="text-muted mb-0">Browse published courses and enroll in the ones you want to join.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="{{ url_for('courses.student_payments') }}" class="btn btn-sm btn-outline-primary">My Payments</a>
+        <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold py-2 px-3">{{ courses|length }} available</span>
+    </div>
+</div>
+
+{% include "payments/_flash.html" %}
+
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column h-100">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                    <div>
+                        <h4 class="mb-2">{{ course.title }}</h4>
+                        <p class="text-muted mb-1">{{ course.description }}</p>
+                    </div>
+                    <span class="badge bg-success text-uppercase">{{ course.status }}</span>
+                </div>
+                {% set is_paid = course.price is not none and course.price > 0 %}
+                <p class="mb-2"><strong>Instructor:</strong> {{ course.instructor_name }}</p>
+                <p class="mb-2"><strong>Category:</strong> {{ course.category or 'Uncategorized' }}</p>
+                <p class="mb-2"><strong>Price:</strong>
+                    {% if is_paid %}
+                    <span class="fw-semibold text-primary">{{ course.price|money(course.currency) }}</span>
+                    {% else %}
+                    <span class="badge bg-success">Free</span>
+                    {% endif %}
+                </p>
+                <p class="text-muted small mb-4">Enrollment status: {{ course.status|capitalize }}</p>
+                <div class="mt-auto">
+                    {% if course.pending_payment_id %}
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge bg-warning text-dark">Payment pending verification</span>
+                        <a href="{{ url_for('courses.payment_status', payment_id=course.pending_payment_id) }}" class="btn btn-sm btn-outline-secondary">View Payment Status</a>
+                    </div>
+                    {% else %}
+                    <form method="post" action="{{ url_for('courses.enroll_course', course_id=course.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% if is_paid %}
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-qr-code me-1"></i>Pay &amp; Enroll</button>
+                        {% else %}
+                        <button type="submit" class="btn btn-primary">Enroll Free</button>
+                        {% endif %}
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-light">No published courses are currently available.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

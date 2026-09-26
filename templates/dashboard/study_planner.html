@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Study Planner{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Study Planner</h2>
+        <p class="text-muted small mb-0">Add, update, and track study tasks alongside your assignments and upcoming classes.</p>
+    </div>
+    <a href="{{ url_for('dashboard.student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-1">My Tasks</h5>
+                        <p class="text-muted small mb-0">Create tasks for focused study sessions.</p>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-muted small">{{ completed_tasks }} / {{ total_tasks }} complete</div>
+                        <div class="progress" style="height: 0.5rem; width: 180px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ completion_percentage }}%;" aria-valuenow="{{ completion_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('dashboard.study_planner_add') }}" method="post" class="row g-2 mb-4">
+                    <div class="col-lg-7">
+                        <label class="form-label visually-hidden" for="task_title">Task</label>
+                        <input id="task_title" name="task_title" type="text" class="form-control" placeholder="New task title" required>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="form-label visually-hidden" for="due_date">Due date</label>
+                        <input id="due_date" name="due_date" type="date" class="form-control" placeholder="Due date">
+                    </div>
+                    <div class="col-lg-2 d-grid">
+                        <button type="submit" class="btn btn-primary">Add Task</button>
+                    </div>
+                </form>
+
+                {% if study_tasks %}
+                <div class="list-group list-group-flush">
+                    {% for task in study_tasks %}
+                    <div class="list-group-item p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    {% if task.status == 'completed' %}
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                    {% elif task.status == 'in_progress' %}
+                                    <i class="bi bi-arrow-repeat text-warning"></i>
+                                    {% else %}
+                                    <i class="bi bi-circle text-secondary"></i>
+                                    {% endif %}
+                                    <h6 class="mb-0 text-truncate">{{ task.task_title }}</h6>
+                                </div>
+                                <div class="small text-muted">Due {{ task.due_date or 'No due date' }}</div>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge rounded-pill {% if task.status == 'completed' %}text-bg-success{% elif task.status == 'in_progress' %}text-bg-warning text-dark{% else %}text-bg-secondary{% endif %}" style="font-size: 0.75rem;">{{ task.status.replace('_', ' ') | title }}</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+                            <form action="{{ url_for('dashboard.study_planner_toggle', task_id=task.id) }}" method="post" class="d-inline">
+                                <input type="hidden" name="action" value="{{ 'pending' if task.status == 'completed' else 'complete' }}">
+                                <button type="submit" class="btn btn-sm btn-outline-{{ 'secondary' if task.status == 'completed' else 'success' }}">
+                                    {{ 'Mark Incomplete' if task.status == 'completed' else 'Mark Complete' }}
+                                </button>
+                            </form>
+
+                            <details class="d-inline">
+                                <summary class="btn btn-sm btn-outline-primary">Edit</summary>
+                                <form action="{{ url_for('dashboard.study_planner_update', task_id=task.id) }}" method="post" class="row g-2 align-items-end mt-3">
+                                    <div class="col-12">
+                                        <label class="form-label visually-hidden" for="task_title_{{ task.id }}">Task</label>
+                                        <input id="task_title_{{ task.id }}" name="task_title" type="text" class="form-control form-control-sm" value="{{ task.task_title }}" required>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label visually-hidden" for="due_date_{{ task.id }}">Due date</label>
+                                        <input id="due_date_{{ task.id }}" name="due_date" type="date" class="form-control form-control-sm" value="{{ task.due_date }}">
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label class="form-label visually-hidden" for="status_{{ task.id }}">Status</label>
+                                        <select id="status_{{ task.id }}" name="status" class="form-select form-select-sm">
+                                            <option value="pending" {% if task.status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                            <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 d-flex flex-wrap gap-2">
+                                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                    </div>
+                                </form>
+                                <form id="delete-task-{{ task.id }}" action="{{ url_for('dashboard.study_planner_delete', task_id=task.id) }}" method="post"></form>
+                                <button form="delete-task-{{ task.id }}" type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                            </details>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">You haven't added study planner tasks yet. Use the form above to add one.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Suggested Tasks</h5>
+                {% if suggestions %}
+                    {% for suggestion in suggestions %}
+                    <div class="d-flex align-items-start gap-2 mb-3">
+                        <span class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 1.5rem; height: 1.5rem;">
+                            <i class="bi bi-lightbulb text-primary" style="font-size: 0.75rem;"></i>
+                        </span>
+                        <p class="mb-0 small">{{ suggestion.text }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="alert alert-light mb-0">No suggested tasks available yet.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="mb-3">Planner Summary</h5>
+                <p class="small text-muted mb-2">Use this page to manage study focus and complete tasks efficiently.</p>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                        Total tasks
+                        <span class="badge rounded-pill bg-secondary">{{ total_tasks }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                        Completed
+                        <span class="badge rounded-pill bg-success">{{ completed_tasks }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                        Completion
+                        <span class="badge rounded-pill bg-primary">{{ completion_percentage }}%</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}My Payments{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h2 class="mb-1">My Payments</h2>
+        <p class="text-muted mb-0">Track the status of your course payments.</p>
+    </div>
+    <a href="{{ url_for('courses.available_courses') }}" class="btn btn-sm btn-outline-primary">Available Courses</a>
+</div>
+
+{% include "payments/_flash.html" %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if payments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Amount</th>
+                        <th>UTR</th>
+                        <th>Submitted</th>
+                        <th>Status</th>
+                        <th class="text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td class="fw-semibold">{{ payment.course_title }}</td>
+                        <td>{{ payment.amount_display }}</td>
+                        <td class="font-monospace small">{{ payment.utr_number }}</td>
+                        <td>{{ payment.created_at }}</td>
+                        <td>
+                            {% if payment.status == 'approved' %}
+                            <span class="badge rounded-pill bg-success">Approved</span>
+                            <div class="small text-success mt-1">Payment approved. Your course is now available.</div>
+                            {% elif payment.status == 'rejected' %}
+                            <span class="badge rounded-pill bg-danger">Rejected</span>
+                            {% if payment.admin_note %}<div class="small text-danger mt-1">{{ payment.admin_note }}</div>{% endif %}
+                            {% else %}
+                            <span class="badge rounded-pill bg-warning text-dark">Pending</span>
+                            <div class="small text-muted mt-1">Payment is awaiting admin verification.</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if payment.status == 'approved' %}
+                            <a href="{{ url_for('courses.course_detail', course_id=payment.course_id) }}" class="btn btn-sm btn-outline-success">Open Course</a>
+                            {% else %}
+                            <a href="{{ url_for('courses.payment_status', payment_id=payment.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">You have not submitted any payments yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

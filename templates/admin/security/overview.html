@@ -1,0 +1,183 @@
+{% extends 'admin/base_admin.html' %}
+{% block admin_content %}
+<div class="container-fluid mt-3">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h3 class="mb-1">Security Operations Overview</h3>
+      <p class="text-muted">At-a-glance security metrics for login risk, MFA adoption, and active threat signals.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('admin_security.events') }}" class="btn btn-outline-primary">Audit Events</a>
+      <a href="{{ url_for('admin_security.failed_logins') }}" class="btn btn-outline-primary">Failed Logins</a>
+      <a href="{{ url_for('admin_security.alerts') }}" class="btn btn-outline-primary">Risk Alerts</a>
+    </div>
+  </div>
+
+  <div class="row gx-3 gy-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted mb-2">Total Login Events</h6>
+          <h2 class="mb-1">{{ total_events }}</h2>
+          <p class="mb-0 text-muted">All events captured since deployment.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted mb-2">Failed Logins (24h)</h6>
+          <h2 class="mb-1">{{ failed_today }}</h2>
+          <p class="mb-0 text-muted">Suspicious or incorrect authentication attempts.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted mb-2">High Risk Events</h6>
+          <h2 class="mb-1">{{ high_risk_today }}</h2>
+          <p class="mb-0 text-muted">Events above threshold risk score.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted mb-2">VPN / Proxy Hits</h6>
+          <h2 class="mb-1">{{ vpn_today }}</h2>
+          <p class="mb-0 text-muted">Detected VPN or anonymous connections.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted mb-2">Unresolved Alerts</h6>
+          <h2 class="mb-1">{{ unresolved_alerts }}</h2>
+          <p class="mb-0 text-muted">Open alerts requiring investigation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row gx-3 gy-3">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="text-uppercase text-muted mb-1">Failed Login Trend</h6>
+              <p class="mb-0 text-muted">Past 14 days</p>
+            </div>
+            <span class="badge bg-primary">{{ failed_chart["values"]|sum }} total</span>
+          </div>
+          <div class="chart-sparkline">
+            {% for idx in range(failed_chart["labels"]|length) %}
+            {% set label = failed_chart["labels"][idx] %}
+            {% set value = failed_chart["values"][idx] %}
+            <div class="sparkline-item">
+              <span class="sparkline-bar" style="height:{{ (value / (failed_chart["values"]|max if failed_chart["values"] else 1)) * 100 }}%"></span>
+              <small class="d-block text-muted text-center">{{ label[-2:] }}</small>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="text-uppercase text-muted mb-1">High-Risk Event Trend</h6>
+              <p class="mb-0 text-muted">Past 14 days</p>
+            </div>
+            <span class="badge bg-danger">{{ high_risk_chart["values"]|sum }} total</span>
+          </div>
+          <div class="chart-sparkline">
+            {% for idx in range(high_risk_chart["labels"]|length) %}
+            {% set label = high_risk_chart["labels"][idx] %}
+            {% set value = high_risk_chart["values"][idx] %}
+            <div class="sparkline-item">
+              <span class="sparkline-bar bg-danger" style="height:{{ (value / (high_risk_chart["values"]|max if high_risk_chart["values"] else 1)) * 100 }}%"></span>
+              <small class="d-block text-muted text-center">{{ label[-2:] }}</small>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row gx-3 gy-3 mt-3">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="text-uppercase text-muted mb-1">VPN Login Trend</h6>
+              <p class="mb-0 text-muted">Past 14 days</p>
+            </div>
+            <span class="badge bg-warning text-dark">{{ vpn_chart["values"]|sum }} total</span>
+          </div>
+          <div class="chart-sparkline">
+            {% for idx in range(vpn_chart["labels"]|length) %}
+            {% set label = vpn_chart["labels"][idx] %}
+            {% set value = vpn_chart["values"][idx] %}
+            <div class="sparkline-item">
+              <span class="sparkline-bar bg-warning" style="height:{{ (value / (vpn_chart["values"]|max if vpn_chart["values"] else 1)) * 100 }}%"></span>
+              <small class="d-block text-muted text-center">{{ label[-2:] }}</small>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="text-uppercase text-muted mb-2">Security Summary</h6>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+              <span>Risk alerts waiting</span>
+              <span class="badge bg-secondary">{{ unresolved_alerts }}</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+              <span>MFA adoption rate</span>
+              <span class="badge bg-primary">{{ mfa_adoption }}%</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+              <span>VPN detections</span>
+              <span class="badge bg-warning text-dark">{{ vpn_today }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.chart-sparkline {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-height: 140px;
+}
+.sparkline-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.sparkline-bar {
+  width: 100%;
+  display: block;
+  background: var(--bs-primary);
+  border-radius: 0.375rem 0.375rem 0 0;
+}
+.sparkline-item .bg-danger { background: var(--bs-danger); }
+.sparkline-item .bg-warning { background: var(--bs-warning); }
+</style>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Enrollment Overview{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">Enrollment Overview</h2>
+        <p class="text-muted mb-0">Review all student enrollments across published courses.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.payments') }}" class="btn btn-outline-primary btn-sm">Payments</a>
+        <a href="{{ url_for('courses.admin_courses') }}" class="btn btn-outline-secondary btn-sm">Back to Courses</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Course</th>
+                        <th>Student</th>
+                        <th>Student Email</th>
+                        <th>Teacher</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Enrolled At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in enrollments %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('courses.edit_course', course_id=enrollment.course_id) }}">
+                                {{ enrollment.course_title }}
+                            </a>
+                        </td>
+                        <td>{{ enrollment.student_name }}</td>
+                        <td>{{ enrollment.student_email }}</td>
+                        <td>{{ enrollment.teacher_name or 'Unassigned' }}</td>
+                        <td><span class="badge bg-info text-uppercase">{{ enrollment.status }}</span></td>
+                        <td>
+                            {% if enrollment.payment_id %}
+                            <span class="badge bg-success">Paid {{ enrollment.paid_amount|money(enrollment.paid_currency) }}</span>
+                            <div class="small text-muted font-monospace">UTR {{ enrollment.paid_utr }}</div>
+                            {% else %}
+                            <span class="text-muted small">Free / no payment</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ enrollment.enrolled_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No enrollments found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

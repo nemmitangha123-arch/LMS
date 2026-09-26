@@ -1,0 +1,592 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}Course Details - {{ course.title }}{% endblock %}
+
+
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
+
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.teacher_dashboard') }}">Teacher Dashboard</a></li>
+
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.list_courses') }}">My Courses</a></li>
+
+        <li class="breadcrumb-item active" aria-current="page">{{ course.title }}</li>
+
+    </ol>
+
+</nav>
+
+
+
+<div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+
+    <div>
+
+        <h2 class="mb-1">{{ course.title }}</h2>
+
+        <p class="text-muted mb-0">Manage subjects, schedule, and students for this course.</p>
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+        <a href="{{ url_for('courses.list_courses') }}" class="btn btn-outline-secondary btn-sm">Back to Courses</a>
+
+        <a href="{{ url_for('courses.teacher_course_students', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">View Students</a>
+
+    </div>
+
+</div>
+
+
+
+{% if error %}
+
+<div class="alert alert-danger">{{ error }}</div>
+
+{% endif %}
+
+{% if success %}
+
+<div class="alert alert-success">{{ success }}</div>
+
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="row gy-4">
+
+    <div class="col-xl-3">
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <img src="{{ course.thumbnail_url or '/static/images/course-default.png' }}" class="card-img-top" alt="Course thumbnail">
+
+            <div class="card-body">
+
+                <h5 class="card-title">Course Overview</h5>
+
+                <p class="text-muted small">{{ course.description[:140] }}{% if course.description|length > 140 %}...{% endif %}</p>
+
+                <div class="mb-3">
+
+                    <strong>Category</strong>
+
+                    <div>{{ course.category or 'Uncategorized' }}</div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <strong>Status</strong>
+
+                    <div><span class="badge bg-{{ 'success' if course.status == 'published' else 'warning' if course.status == 'draft' else 'secondary' }} text-uppercase">{{ course.status }}</span></div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <strong>Students</strong>
+
+                    <div>{{ student_count }}</div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body">
+
+                <h6 class="mb-3">Quick Navigation</h6>
+
+                <div class="list-group list-group-flush">
+
+                    <a class="list-group-item list-group-item-action" href="#overview">Overview</a>
+
+                    <a class="list-group-item list-group-item-action" href="#subjects">Subjects</a>
+
+                    <a class="list-group-item list-group-item-action" href="#schedule">Schedule</a>
+
+                    <a class="list-group-item list-group-item-action" href="#students">Students</a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="col-xl-9">
+
+        <section id="overview" class="mb-5">
+
+            <h4 class="mb-3">Overview</h4>
+
+            <div class="row g-3">
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h6 class="text-uppercase text-muted mb-2">Subjects</h6>
+
+                            <h3 class="mb-0">{{ subject_count }}</h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h6 class="text-uppercase text-muted mb-2">Chapters</h6>
+
+                            <h3 class="mb-0">{{ chapter_count }}</h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h6 class="text-uppercase text-muted mb-2">Scheduled Classes</h6>
+
+                            <h3 class="mb-0">{{ schedule_count }}</h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <h6 class="text-uppercase text-muted mb-2">Materials</h6>
+
+                            <h3 class="mb-0">{{ note_count + video_count }}</h3>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section id="subjects" class="mb-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+
+                    <h4 class="mb-0">Subjects</h4>
+
+                    <p class="text-muted small mb-0">Open a subject to manage its chapters and materials.</p>
+
+                </div>
+
+                <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addSubjectForm">Add Subject</button>
+
+            </div>
+
+            <div class="collapse" id="addSubjectForm">
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body">
+
+                        <form method="post" action="{{ url_for('courses.add_course_subject', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">Subject Title</label>
+
+                                    <input type="text" class="form-control" name="subject_title" required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">Description</label>
+
+                                    <input type="text" class="form-control" name="subject_description">
+
+                                </div>
+
+                            </div>
+
+                            <div class="mt-3 text-end">
+
+                                <button type="submit" class="btn btn-primary btn-sm">Save Subject</button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            {% if subjects %}
+
+            <div class="row g-3">
+
+                {% for subject in subjects %}
+
+                <div class="col-md-6">
+
+                    <a href="{{ url_for('courses.teacher_subject_detail', course_id=course.id, subject_id=subject.id) }}"
+
+                       class="text-decoration-none text-reset">
+
+                        <div class="card border-0 shadow-sm h-100 subject-card">
+
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+
+                                    <div>
+
+                                        <h5 class="mb-1">{{ subject.title }}</h5>
+
+                                        <p class="text-muted small mb-0">{{ subject.description or 'No description' }}</p>
+
+                                    </div>
+
+                                    <span class="badge bg-primary">{{ chapters_by_subject.get(subject.id, [])|length }} chapters</span>
+
+                                </div>
+
+                                <p class="small text-primary mb-0">Open subject →</p>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-light">No subjects yet. Add your first subject above.</div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <section id="schedule" class="mb-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+
+                    <h4 class="mb-0">Class Schedule</h4>
+
+                    <p class="text-muted small mb-0">Upcoming live sessions and schedule details.</p>
+
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addScheduleForm">Add Class</button>
+                    <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+                </div>
+
+            </div>
+
+            <div class="collapse mb-4" id="addScheduleForm">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-body">
+
+                        <form method="post" action="{{ url_for('courses.add_course_schedule', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">Class Title</label>
+
+                                    <input type="text" name="schedule_title" class="form-control" required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">Date</label>
+
+                                    <input type="date" name="schedule_date" class="form-control" required>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">Start Time</label>
+
+                                    <input type="time" name="schedule_start_time" class="form-control">
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">End Time</label>
+
+                                    <input type="time" name="schedule_end_time" class="form-control">
+
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label">Location</label>
+                                    <input type="text" name="schedule_location" class="form-control" placeholder="Room 101, Green Hall, or meeting URL">
+                                    <div class="form-text">Optional. Set a physical location or link for the class.</div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label">Meeting Link</label>
+                                    <input type="url" name="schedule_meeting_link" class="form-control" placeholder="https://meet.google.com/abc-defg-hij">
+                                    <div class="form-text">Optional. Google Meet, Zoom, Teams, or any HTTPS meeting URL.</div>
+                                </div>
+
+                                <div class="col-md-12">
+
+                                    <label class="form-label">Notes</label>
+
+                                    <textarea name="schedule_description" class="form-control" rows="2"></textarea>
+
+                                </div>
+
+                                <div class="col-12 text-end">
+
+                                    <button type="submit" class="btn btn-primary btn-sm">Add Class</button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <form method="get" action="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="row gx-3 gy-2 align-items-end mb-4">
+                <div class="col-md-5">
+                    <label class="form-label">Search sessions</label>
+                    <input type="text" name="schedule_search" class="form-control" value="{{ schedule_search or '' }}" placeholder="Title or notes" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Class date</label>
+                    <input type="date" name="schedule_date" class="form-control" value="{{ schedule_date or '' }}" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+                    <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+
+            {% if schedules %}
+
+            <div class="d-grid gap-3">
+                    {% for schedule in schedules %}
+                    {% set meeting_link = schedule.meeting_link or (schedule.location if schedule.location and schedule.location.lower().startswith('https://') else none) %}
+                    <div class="card session-card mb-3 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                                <div class="d-flex gap-3 flex-grow-1 align-items-start">
+                                    <div>
+                                        <h5 class="mb-1">{{ schedule.title }}</h5>
+                                        <p class="mb-1 text-muted small">
+                                            <strong>Date:</strong> {{ schedule.class_date }}
+                                        </p>
+                                        <p class="mb-1 text-muted small">
+                                            <strong>Time:</strong> {{ schedule.start_time or 'Not set' }} - {{ schedule.end_time or 'Not set' }}
+                                        </p>
+                                        <p class="mb-1 text-muted small">
+                                            <strong>Location:</strong> {{ schedule.location or 'Not provided' }}
+                                        </p>
+                                        <p class="mb-1 text-muted small">
+                                            <strong>Meeting Link:</strong>
+                                            {% if meeting_link %}
+                                            <a href="{{ meeting_link }}" target="_blank" rel="noopener noreferrer">{{ meeting_link }}</a>
+                                            {% else %}
+                                            Not provided
+                                            {% endif %}
+                                        </p>
+                                        {% if schedule.description %}
+                                        <p class="mb-0 text-muted small">{{ schedule.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a href="{{ url_for('courses.edit_course_schedule', course_id=course.id, schedule_id=schedule.id) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                    <form method="post" action="{{ url_for('courses.delete_course_schedule', course_id=course.id, schedule_id=schedule.id) }}" onsubmit="return confirm('Delete this session?');" class="m-0">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                    {% if meeting_link %}
+                                    <a href="{{ meeting_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">Open Meeting</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+
+            <div class="alert alert-light">No scheduled classes yet.</div>
+
+            {% endif %}
+
+        </section>
+
+
+
+        <section id="students" class="mb-5">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <div>
+
+                    <h4 class="mb-0">Students</h4>
+
+                    <p class="text-muted small mb-0">Active course enrollments.</p>
+
+                </div>
+
+                <a href="{{ url_for('courses.teacher_course_students', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">View All Students</a>
+
+            </div>
+
+            {% if students %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+
+                            <th>Student</th>
+
+                            <th>Email</th>
+
+                            <th>Status</th>
+
+                            <th>Enrolled</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for student in students %}
+
+                        <tr>
+
+                            <td>{{ student.full_name }}</td>
+
+                            <td>{{ student.email }}</td>
+
+                            <td>{{ student.status }}</td>
+
+                            <td>{{ student.enrolled_at }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-light">No enrolled students for this course yet.</div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
+
+
+
+<style>
+
+.subject-card:hover {
+
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+
+}
+
+</style>
+
+{% endblock %}
+
+

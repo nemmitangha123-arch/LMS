@@ -1,0 +1,57 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Certificate Templates{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0">Certificate Templates</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form action="{{ url_for('admin.upload_certificate_template') }}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label" for="template_name">Template Name</label>
+                    <input type="text" class="form-control" id="template_name" name="template_name" placeholder="Enter template name" required>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="template_image">Template Image (JPG, PNG)</label>
+                    <input class="form-control" type="file" id="template_image" name="template_image" accept="image/png, image/jpeg" required>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Upload Template</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% if templates %}
+        {% for template in templates %}
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <img src="{{ url_for('static', filename='uploads/certificate_templates/' ~ template.template_image) }}" class="card-img-top" alt="{{ template.template_name }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ template.template_name }}</h5>
+                        <p class="card-text text-muted">Uploaded {{ template.created_at }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('admin.certificate_designer', template_id=template.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form action="{{ url_for('admin.delete_certificate_template', template_id=template.id) }}" method="post" onsubmit="return confirm('Delete this template?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No certificate templates have been uploaded yet.</div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

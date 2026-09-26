@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-4">
+    <div class="col-lg-8">
+        <p class="text-muted small mb-1">Welcome back</p>
+        <h2 class="mb-2">{{ full_name }}</h2>
+        <p class="text-muted mb-0">Manage the learning platform from one place with a unified admin workspace.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('admin.students') }}" class="btn btn-outline-primary btn-sm me-2">Students</a>
+        <a href="{{ url_for('admin.reports') }}" class="btn btn-primary btn-sm">Reports</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-3">
+    <div class="col-sm-6 col-xl-4">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Students</small>
+                    <h3 class="mt-2 mb-0">{{ stats.total_students }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-info bg-opacity-15 text-info">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Teachers</small>
+                    <h3 class="mt-2 mb-0">{{ stats.total_teachers }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-success bg-opacity-15 text-success">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Courses</small>
+                    <h3 class="mt-2 mb-0">{{ stats.total_courses }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-warning bg-opacity-15 text-warning">
+                    <i class="bi bi-card-checklist"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Enrollments</small>
+                    <h3 class="mt-2 mb-0">{{ stats.total_enrollments }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-purple bg-opacity-15 text-primary">
+                    <i class="bi bi-award-fill"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Certificates Issued</small>
+                    <h3 class="mt-2 mb-0">{{ stats.total_certificates }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-danger bg-opacity-15 text-danger">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Pending Requests</small>
+                    <h3 class="mt-2 mb-0">{{ stats.pending_certificate_requests }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-success bg-opacity-15 text-success">
+                    <i class="bi bi-currency-rupee"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Approved Revenue</small>
+                    <h3 class="mt-2 mb-0">{{ stats.approved_revenue }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a href="{{ url_for('admin.payments', status='pending') }}" class="text-decoration-none text-reset">
+            <div class="card card-kpi shadow-sm border-0 h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="kpi-icon bg-warning bg-opacity-15 text-warning">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <div>
+                        <small class="text-muted text-uppercase">Pending Payments</small>
+                        <h3 class="mt-2 mb-0">{{ stats.pending_payments }}</h3>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-success bg-opacity-15 text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Approved Payments</small>
+                    <h3 class="mt-2 mb-0">{{ stats.approved_payments }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card card-kpi shadow-sm border-0 h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-danger bg-opacity-15 text-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+                <div>
+                    <small class="text-muted text-uppercase">Rejected Payments</small>
+                    <h3 class="mt-2 mb-0">{{ stats.rejected_payments }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-3">
+    <div class="col-lg-8">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card chart-card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <h6 class="mb-1">Enrollment Trend</h6>
+                                <p class="text-muted small mb-0">Last 7 days</p>
+                            </div>
+                            <i class="bi bi-graph-up-arrow text-primary fs-4"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="enrollmentTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card chart-card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <h6 class="mb-1">Certificates Issued Trend</h6>
+                                <p class="text-muted small mb-0">Last 7 days</p>
+                            </div>
+                            <i class="bi bi-award text-success fs-4"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="certificateTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card chart-card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <h6 class="mb-1">Student Registration Trend</h6>
+                                <p class="text-muted small mb-0">Last 7 days</p>
+                            </div>
+                            <i class="bi bi-person-plus-fill text-info fs-4"></i>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="registrationTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-overview shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="mb-1">Certificates Overview</h5>
+                        <p class="text-muted small mb-0">Issued certificates and pending approvals.</p>
+                    </div>
+                    <div class="icon text-primary">
+                        <i class="bi bi-pie-chart-fill"></i>
+                    </div>
+                </div>
+                <div class="row g-3 mt-4">
+                    <div class="col-6">
+                        <div class="overview-metric p-3 rounded-3 bg-white bg-opacity-75 shadow-sm">
+                            <span class="d-block text-muted small">Total Issued</span>
+                            <strong class="d-block fs-4">{{ stats.total_certificates }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="overview-metric p-3 rounded-3 bg-white bg-opacity-75 shadow-sm">
+                            <span class="d-block text-muted small">Pending</span>
+                            <strong class="d-block fs-4">{{ stats.pending_certificate_requests }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="mt-3">
+                            <p class="mb-2 text-muted small">Approval Rate</p>
+                            <div class="progress rounded-pill" style="height: 12px;">
+                                {% set approvals = stats.total_certificates + stats.pending_certificate_requests if stats.total_certificates + stats.pending_certificate_requests > 0 else 1 %}
+                                {% set approved_percent = (stats.total_certificates / approvals * 100) if approvals else 0 %}
+                                <div class="progress-bar bg-primary rounded-pill" role="progressbar" style="width: {{ approved_percent }}%" aria-valuenow="{{ approved_percent|round(0)}}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100 card-hover">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="mb-1">Quick Actions</h5>
+                        <p class="text-muted small mb-0">Access the most common admin workflows.</p>
+                    </div>
+                    <i class="bi bi-lightning-charge-fill fs-4 text-warning"></i>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin.students') }}" class="btn btn-outline-primary btn-sm">Manage Students</a>
+                    <a href="{{ url_for('admin.teachers') }}" class="btn btn-outline-primary btn-sm">Manage Teachers</a>
+                    <a href="{{ url_for('admin.certificate_requests') }}" class="btn btn-outline-primary btn-sm">Review Requests</a>
+                    <a href="{{ url_for('admin.payments', status='pending') }}" class="btn btn-outline-primary btn-sm">Verify Payments{% if stats.pending_payments %} ({{ stats.pending_payments }}){% endif %}</a>
+                    <a href="{{ url_for('admin.certificate_designer') }}" class="btn btn-outline-primary btn-sm">Design Certificates</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100 card-hover">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <h5 class="mb-1">Recent Courses</h5>
+                        <p class="text-muted small mb-0">Latest content added to the system.</p>
+                    </div>
+                    <a href="{{ url_for('courses.admin_courses') }}" class="btn btn-outline-primary btn-sm">View All</a>
+                </div>
+                {% if recent_courses %}
+                <div class="list-group list-group-flush">
+                    {% for course in recent_courses %}
+                    <div class="list-group-item px-0 py-3 border-0 bg-transparent">
+                        <div class="d-flex align-items-start justify-content-between gap-3">
+                            <div>
+                                <h6 class="mb-1">{{ course.title }}</h6>
+                                <p class="mb-1 text-muted small">{{ course.instructor_name or 'Unassigned' }}</p>
+                                <span class="badge bg-secondary text-uppercase">{{ course.status }}</span>
+                            </div>
+                            <small class="text-muted">{{ course.created_at }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No courses are available yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+    {{ super() }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var labels = {{ trend_labels | tojson | safe }};
+            var enrollmentData = {{ enrollment_trend | tojson | safe }};
+            var certificateData = {{ certificate_trend | tojson | safe }};
+            var registrationData = {{ registration_trend | tojson | safe }};
+
+            function createChart(ctx, label, data, borderColor, bgColor) {
+                return new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: data,
+                            borderColor: borderColor,
+                            backgroundColor: bgColor,
+                            tension: 0.35,
+                            fill: true,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { mode: 'index', intersect: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: 'rgba(33,37,41,0.7)' }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                ticks: { color: 'rgba(33,37,41,0.7)' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            createChart(document.getElementById('enrollmentTrendChart'), 'Enrollments', enrollmentData, '#0d6efd', 'rgba(13,110,253,0.12)');
+            createChart(document.getElementById('certificateTrendChart'), 'Certificates', certificateData, '#198754', 'rgba(25,135,84,0.14)');
+            createChart(document.getElementById('registrationTrendChart'), 'Registrations', registrationData, '#0dcaf0', 'rgba(13,202,240,0.14)');
+        });
+    </script>
+{% endblock %}

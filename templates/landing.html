@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProvatSoft LMS - Master Your Learning Journey</title>
+    <script>
+        (function(){
+            try{
+                var t = localStorage.getItem('theme');
+                if(t === 'dark'){
+                    document.documentElement.setAttribute('data-theme','dark');
+                }
+            }catch(e){}
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body class="transition-theme">
+    <header class="navbar-section">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white">
+            <div class="container px-4 px-lg-5">
+                <a class="navbar-brand fw-bold fs-5 d-flex align-items-center" href="{{ url_for('landing') }}">
+                    <i class="bi bi-mortarboard-fill fs-4 me-2" aria-hidden="true"></i>
+                    <span class="navbar-brand-text">ProvatSoft LMS</span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <div class="ms-auto d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                        <button id="themeToggle" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Toggle theme">
+                            <span id="themeIcon" class="d-inline-block" style="line-height:0"></span>
+                        </button>
+                        <a class="btn btn-outline-primary btn-register" href="{{ url_for('auth.register') }}">Register</a>
+                        <a class="btn btn-primary btn-login" href="{{ url_for('auth.login') }}">Login</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="container px-4 px-lg-5 text-center">
+                <h1 class="hero-title">Master Your <span class="highlight">Learning</span> Journey</h1>
+                <p class="hero-copy mx-auto">The most flexible Learning Management System built for modern schools and scaling businesses. Empower your teachers, engage your students, and scale effortlessly.</p>
+
+                <div class="hero-image-wrapper mx-auto mt-5">
+                    <!-- ![ProvatSoft LMS Dashboard]({{ url_for('static', filename='images/dashboard-image.png') }}) -->
+                    <img src="{{ url_for('static', filename='images/dashboard-image.png') }}" alt="ProvatSoft LMS Dashboard" class="hero-dashboard-image img-fluid rounded-4 shadow-sm">
+                </div>
+            </div>
+        </section>
+
+        <section class="features-section py-5" id="features">
+            <div class="container px-4 px-lg-5">
+                <div class="text-center mb-5">
+                    <h2 class="section-heading">Everything you need to educate</h2>
+                    <p class="section-copy">Features designed for the future of learning.</p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="feature-card h-100">
+                            <div class="feature-icon"><i class="bi bi-book-fill"></i></div>
+                            <h3>Course &amp; Content Management</h3>
+                            <p>Organize and deliver rich educational content with intuitive drag-and-drop tools.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="feature-card h-100">
+                            <div class="feature-icon"><i class="bi bi-play-btn-fill"></i></div>
+                            <h3>Video Learning Experience</h3>
+                            <p>High-quality streaming and interactive video players for an immersive classroom feel.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="feature-card h-100">
+                            <div class="feature-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+                            <h3>Online Examinations</h3>
+                            <p>Secure testing environments with automated grading and diverse question formats.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="feature-card h-100">
+                            <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                            <h3>Performance Analytics</h3>
+                            <p>Deep insights into student progress and engagement with visual data reports.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="feature-card h-100">
+                            <div class="feature-icon"><i class="bi bi-people-fill"></i></div>
+                            <h3>Multi-Role User Management</h3>
+                            <p>Granular permissions for admins, teachers, students, and parents.</p>
+                        </article>
+                    </div>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="feature-card h-100">
+                            <div class="feature-icon"><i class="bi bi-shield-lock-fill"></i></div>
+                            <h3>Secure &amp; Scalable Platform</h3>
+                            <p>Enterprise-grade security that grows with your institution's needs.</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-section py-5 bg-white" id="about">
+            <div class="container px-4 px-lg-5">
+                <div class="row align-items-center gy-5">
+                    <div class="col-12 col-lg-6">
+                        <div class="info-image">
+                            <img src="{{ url_for('static', filename='images/education-learning.png') }}" alt="Students engaged in online learning with laptops and digital tools" class="info-hero-image img-fluid">
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <h2 class="info-heading">Streamlining Education through Centralized Management</h2>
+                        <ul class="info-list list-unstyled mt-4">
+                            <li>
+                                <span class="info-bullet"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <strong>Centralized Content Access</strong>
+                                    <p>Access and manage all your educational resources and course materials from a single, intuitive dashboard.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="info-bullet"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <strong>Academic Progress</strong>
+                                    <p>Track student performance and academic growth with integrated assessment tools and real-time reporting.</p>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="info-bullet"><i class="bi bi-check-lg"></i></span>
+                                <div>
+                                    <strong>Unified Communication</strong>
+                                    <p>Connect your entire institution with built-in tools designed to foster collaboration and transparency.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section py-5">
+            <div class="container px-4 px-lg-5">
+                <div class="cta-panel text-center mx-auto">
+                    <h2>Ready to start ?</h2>
+                    <a class="btn btn-pill btn-light btn-lg mt-4" href="{{ url_for('auth.register') }}">Register here</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% set support_email = config.SUPPORT_EMAIL or config.MAIL_DEFAULT_SENDER %}
+    {% set support_phone = config.SUPPORT_PHONE %}
+    <footer class="site-footer" id="contact">
+        <div class="container px-4 px-lg-5">
+            <div class="row gy-5 gx-4 footer-columns">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h2 class="footer-heading">// Mission Control</h2>
+                    <a class="footer-brand d-inline-flex align-items-center" href="{{ url_for('landing') }}">
+                        <i class="bi bi-mortarboard-fill me-2" aria-hidden="true"></i>
+                        <span>ProvatSoft LMS</span>
+                    </a>
+                    <p class="footer-about">ProvatSoft LMS — empowering students and educators with a smarter learning experience.</p>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h2 class="footer-heading">// Navigation</h2>
+                    <ul class="footer-links list-unstyled">
+                        <li><a href="{{ url_for('landing') }}">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+                        <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-md-3 col-lg-2">
+                    <h2 class="footer-heading">// Platform</h2>
+                    <ul class="footer-list list-unstyled">
+                        <li><i class="bi bi-book" aria-hidden="true"></i>Course Management</li>
+                        <li><i class="bi bi-play-btn" aria-hidden="true"></i>Video Lectures</li>
+                        <li><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Online Exams</li>
+                        <li><i class="bi bi-calendar-check" aria-hidden="true"></i>Attendance Tracking</li>
+                        <li><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>Performance Analytics</li>
+                        <li><i class="bi bi-stars" aria-hidden="true"></i>AI Note Summarizer</li>
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h2 class="footer-heading">// Comms</h2>
+                    <ul class="footer-list list-unstyled">
+                        {% if support_email %}
+                        <li>
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span>
+                                <span class="footer-label">Support email</span>
+                                <a href="mailto:{{ support_email }}" class="text-break">{{ support_email }}</a>
+                            </span>
+                        </li>
+                        {% endif %}
+                        {% if support_phone %}
+                        <li>
+                            <i class="bi bi-telephone" aria-hidden="true"></i>
+                            <span>
+                                <span class="footer-label">Phone</span>
+                                <a href="tel:{{ support_phone|replace(' ', '') }}">{{ support_phone }}</a>
+                            </span>
+                        </li>
+                        {% endif %}
+                        {% if not support_email and not support_phone %}
+                        <li><i class="bi bi-info-circle" aria-hidden="true"></i>Contact details will be published soon.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-2">
+                    <h2 class="footer-heading">// Protocols</h2>
+                    <ul class="footer-links list-unstyled">
+                        <li><a href="{{ url_for('auth.forgot_password') }}">Reset Password</a></li>
+                    </ul>
+                    <ul class="footer-list list-unstyled">
+                        <li><i class="bi bi-envelope-check" aria-hidden="true"></i>Verified Accounts</li>
+                        <li><i class="bi bi-shield-lock" aria-hidden="true"></i>Two-Step Email Login</li>
+                        <li><i class="bi bi-person-badge" aria-hidden="true"></i>Role-Based Access</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 ProvatSoft LMS &mdash; All Rights Reserved</span>
+                <span class="footer-status"><span class="footer-status-dot" aria-hidden="true"></span>LMS Online</span>
+                <span>Secure Learning Environment</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

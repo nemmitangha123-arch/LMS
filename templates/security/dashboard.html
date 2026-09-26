@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Security Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Security Dashboard</h2>
+  <div class="row">
+    <div class="col-md-6">
+      <h4>Recent Logins</h4>
+      <ul class="list-group">
+        {% for l in recent_logins %}
+        <li class="list-group-item">
+          <strong>{{ l.ip_address }}</strong> — {{ l.city }}, {{ l.country }} — {{ l.occurred_at }} — Risk: {{ l.risk_score }}
+        </li>
+        {% else %}
+        <li class="list-group-item">No recent logins.</li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="col-md-6">
+      <h4>Active Sessions</h4>
+      <a class="btn btn-link" href="{{ url_for('security.sessions') }}">Manage sessions</a>
+
+      <h4>MFA Status</h4>
+      <p>{{ 'Enabled' if mfa_enabled else 'Disabled' }}</p>
+      <form action="{{ url_for('security.mfa_setup') }}" method="get">
+        <button class="btn btn-primary">Set up MFA (QR)</button>
+      </form>
+      {% if mfa_enabled %}
+      <form action="{{ url_for('security.mfa_disable') }}" method="post">
+        <button class="btn btn-danger">Disable MFA</button>
+      </form>
+      {% endif %}
+
+      <h4>Security Score</h4>
+      <p>{{ security_score or 'N/A' }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Review — {{ attempt.student_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Review Subjective Answers</h2>
+        <p class="text-muted mb-0">{{ exam.title }} — {{ attempt.student_name }}</p>
+    </div>
+    <a href="{{ url_for('exams.exam_scores', exam_id=exam.id) }}" class="btn btn-outline-secondary">Back to Scores</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+
+{% if subjective_responses %}
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for response in subjective_responses %}
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge text-bg-secondary">Subjective</span>
+                <span class="text-muted small">Max: {{ response.max_marks }} marks</span>
+            </div>
+            <p class="fw-semibold mb-3">{{ response.question_text }}</p>
+            <div class="mb-3">
+                <div class="text-muted small mb-1">Student Answer</div>
+                <div class="border rounded p-3 bg-light">
+                    {% if response.subjective_answer %}
+                    {{ response.subjective_answer }}
+                    {% else %}
+                    <span class="text-muted">No answer provided.</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="row g-3 align-items-end">
+                <div class="col-sm-4 col-md-3">
+                    <label class="form-label">Marks Awarded</label>
+                    <input
+                        type="number"
+                        name="marks_{{ response.response_id }}"
+                        class="form-control"
+                        min="0"
+                        max="{{ response.max_marks }}"
+                        step="0.5"
+                        value="{% if response.marks_awarded is not none %}{{ response.marks_awarded }}{% endif %}"
+                        placeholder="0 – {{ response.max_marks }}"
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Save Marks</button>
+</form>
+{% else %}
+<div class="alert alert-light mb-0">This attempt has no subjective questions.</div>
+{% endif %}
+{% endblock %}

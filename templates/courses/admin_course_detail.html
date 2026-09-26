@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+
+{% block title %}Course Details - {{ course.title }}{% endblock %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="mb-3">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} mb-2">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.admin_courses') }}">Admin Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.admin_course_list') }}">Course Management</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ course.title }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">{{ course.title }}</h2>
+        <p class="text-muted mb-0">Manage the course, content, students, and schedule for this class.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('courses.edit_course', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Edit Course</a>
+        <a href="{{ url_for('courses.assign_teacher', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Manage Teachers</a>
+        <a href="{{ url_for('courses.admin_course_list') }}" class="btn btn-primary btn-sm">Back to Courses</a>
+    </div>
+</div>
+
+<div class="row gy-4">
+    <div class="col-xl-3">
+        <div class="card shadow-sm border-0 mb-4">
+            <img src="{{ course.thumbnail_url or '/static/images/course-default.png' }}" class="card-img-top" alt="Course thumbnail">
+            <div class="card-body">
+                <h5 class="card-title">Course Overview</h5>
+                <p class="text-muted small">{{ course.description[:140] }}{% if course.description|length > 140 %}...{% endif %}</p>
+                <div class="mb-3">
+                    <strong>Primary Instructor</strong>
+                    <div>{{ course.instructor_name or 'Unassigned' }}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Teachers</strong>
+                    <div>{{ course_teachers|length }} assigned</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Category</strong>
+                    <div>{{ course.category or 'Uncategorized' }}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Status</strong>
+                    <div><span class="badge bg-{{ 'success' if course.status == 'published' else 'warning' if course.status == 'draft' else 'secondary' }} text-uppercase">{{ course.status }}</span></div>
+                </div>
+                <div class="mb-3">
+                    <strong>Students</strong>
+                    <div>{{ student_count }}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Assignments</strong>
+                    <div>{{ assignment_count }}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Created</strong>
+                    <div>{{ course.created_at }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h6 class="mb-3">Quick Navigation</h6>
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action" href="#overview">Overview</a>
+                    <a class="list-group-item list-group-item-action" href="#subjects">Subjects</a>
+                    <a class="list-group-item list-group-item-action" href="#chapters">Chapters</a>
+                    <a class="list-group-item list-group-item-action" href="#schedule">Schedule</a>
+                    <a class="list-group-item list-group-item-action" href="#teachers">Teachers</a>
+                    <a class="list-group-item list-group-item-action" href="#students">Students</a>
+                    <a class="list-group-item list-group-item-action" href="#notes">Notes</a>
+                    <a class="list-group-item list-group-item-action" href="#videos">Videos</a>
+                    <a class="list-group-item list-group-item-action" href="#assignments">Assignments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-9">
+        <section id="overview" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Overview</h4>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted mb-2">Subjects</h6>
+                            <h3 class="mb-0">{{ subjects|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted mb-2">Chapters</h6>
+                            <h3 class="mb-0">{{ chapter_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted mb-2">Classes</h6>
+                            <h3 class="mb-0">{{ schedules|length }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="subjects" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Subjects</h4>
+                    <p class="text-muted small mb-0">Create and manage course subjects.</p>
+                </div>
+                <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addSubjectForm">Add Subject</button>
+            </div>
+            <div class="collapse" id="addSubjectForm">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form method="post" action="{{ url_for('courses.admin_add_course_subject', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Subject Title</label>
+                                    <input type="text" class="form-control" name="subject_title" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Description</label>
+                                    <input type="text" class="form-control" name="subject_description">
+                                </div>
+                            </div>
+                            <div class="mt-3 text-end">
+                                <button type="submit" class="btn btn-primary btn-sm">Save Subject</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            {% if subjects %}
+            <div class="row g-3">
+                {% for subject in subjects %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h5 class="mb-1">{{ subject.title }}</h5>
+                                    <p class="text-muted small mb-0">{{ subject.description or 'No description' }}</p>
+                                </div>
+                                <span class="badge bg-light text-dark">{{ chapters_by_subject.get(subject.id, [])|length }} chapters</span>
+                            </div>
+                            <div class="text-end">
+                                <a href="#" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <a href="#" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-light">No subjects have been added yet.</div>
+            {% endif %}
+        </section>
+
+        <section id="chapters" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Chapters</h4>
+                    <p class="text-muted small mb-0">Chapter organization by subject.</p>
+                </div>
+            </div>
+            {% if subjects %}
+            {% for subject in subjects %}
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-0">{{ subject.title }}</h5>
+                            <p class="text-muted small mb-0">{{ subject.description or 'No description' }}</p>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#chapterForm{{ subject.id }}">Add Chapter</button>
+                    </div>
+                    <div class="collapse" id="chapterForm{{ subject.id }}">
+                        <div class="card card-body mb-3">
+                            <form method="post" action="{{ url_for('courses.admin_add_subject_chapter', course_id=course.id, subject_id=subject.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <input type="text" class="form-control" name="chapter_title" placeholder="Chapter title" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" class="form-control" name="chapter_order" placeholder="Order" min="0" value="0">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button type="submit" class="btn btn-primary">Add Chapter</button>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea class="form-control" name="chapter_description" rows="2" placeholder="Description"></textarea>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    {% if chapters_by_subject.get(subject.id) %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Chapter</th>
+                                    <th>Order</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for chapter in chapters_by_subject.get(subject.id, []) %}
+                                <tr>
+                                    <td>{{ chapter.title }}</td>
+                                    <td>{{ chapter.chapter_order }}</td>
+                                    <td>{{ chapter.description or 'No details' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light mt-3 mb-0">No chapters added yet for this subject.</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="alert alert-light">Create a subject first to add chapters.</div>
+            {% endif %}
+        </section>
+
+        <section id="schedule" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Class Schedule</h4>
+                    <p class="text-muted small mb-0">Upcoming live sessions and schedule details.</p>
+                </div>
+            </div>
+            {% if schedules %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Session</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td>{{ schedule.title }}</td>
+                            <td>{{ schedule.class_date }}</td>
+                            <td>{{ schedule.start_time or 'TBD' }} - {{ schedule.end_time or 'TBD' }}</td>
+                            <td>{{ schedule.location or 'No location' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-light">No scheduled classes yet.</div>
+            {% endif %}
+        </section>
+
+        <section id="teachers" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Teachers</h4>
+                    <p class="text-muted small mb-0">All teachers assigned to this course.</p>
+                </div>
+                <a href="{{ url_for('courses.assign_teacher', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Manage Teachers</a>
+            </div>
+
+            {% if available_teachers %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="post" action="{{ url_for('courses.admin_add_course_teacher', course_id=course.id) }}" class="row g-3 align-items-end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="col-md-8">
+                            <label class="form-label">Add teacher</label>
+                            <select name="teacher_id" class="form-select" required>
+                                <option value="">Select a teacher</option>
+                                {% for teacher in available_teachers %}
+                                <option value="{{ teacher.id }}">{{ teacher.full_name }} ({{ teacher.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">Assign Teacher</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if course_teachers %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Assigned</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in course_teachers %}
+                        <tr>
+                            <td>{{ teacher.full_name }}</td>
+                            <td>{{ teacher.email }}</td>
+                            <td>
+                                {% if teacher.is_primary %}
+                                <span class="badge bg-primary">Primary</span>
+                                {% else %}
+                                <span class="badge bg-light text-dark">Co-teacher</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ teacher.assigned_at }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url_for('courses.admin_remove_course_teacher', course_id=course.id, teacher_id=teacher.teacher_id) }}" class="d-inline" onsubmit="return confirm('Remove this teacher from the course?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-light">No teachers assigned yet. Use the form above or course creation to assign teachers.</div>
+            {% endif %}
+        </section>
+
+        <section id="students" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Students</h4>
+                    <p class="text-muted small mb-0">Enrolled students and enrollment status.</p>
+                </div>
+            </div>
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Enrolled</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>{{ student.full_name }}</td>
+                            <td>{{ student.email }}</td>
+                            <td>{{ student.status }}</td>
+                            <td>{{ student.enrolled_at }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ url_for('courses.admin_remove_course_student', course_id=course.id, student_id=student.student_id) }}" class="d-inline" onsubmit="return confirm('Remove this student from the course? They will lose access immediately.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-light">No enrolled students for this course yet.</div>
+            {% endif %}
+        </section>
+
+        <section id="notes" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Notes</h4>
+                    <p class="text-muted small mb-0">Uploaded course materials.</p>
+                </div>
+                <a href="#" class="btn btn-outline-primary btn-sm">Upload Note</a>
+            </div>
+            {% if notes %}
+            <div class="list-group">
+                {% for note in notes %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">{{ note.title }}</h6>
+                        <p class="mb-1 text-muted small">{{ note.description or 'No description' }}</p>
+                        <small class="text-muted">Uploaded: {{ note.uploaded_at }}</small>
+                    </div>
+                    <a href="{{ url_for('courses.download_note', note_id=note.id) }}" class="btn btn-sm btn-outline-primary">Download</a>
+                    <a href="{{ url_for('courses.edit_note', note_id=note.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <form method="post" action="{{ url_for('courses.delete_note', note_id=note.id) }}" class="d-inline" onsubmit="return confirm('Delete this note?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-light">No notes uploaded yet.</div>
+            {% endif %}
+        </section>
+
+        <section id="videos" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Videos</h4>
+                    <p class="text-muted small mb-0">Course video lectures.</p>
+                </div>
+                <a href="#" class="btn btn-outline-primary btn-sm">Upload Video</a>
+            </div>
+            {% if videos %}
+            <div class="row g-3">
+                {% for video in videos %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="mb-2">{{ video.title }}</h6>
+                            <p class="text-muted small mb-3">{{ video.description or 'No description' }}</p>
+                            {% include "courses/_youtube_embed.html" %}
+                            <div class="mt-3 text-end">
+                                <a href="{{ url_for('courses.edit_video', video_id=video.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                <form method="post" action="{{ url_for('courses.delete_video', video_id=video.id) }}" class="d-inline" onsubmit="return confirm('Delete this video?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-light">No videos uploaded yet.</div>
+            {% endif %}
+        </section>
+
+        <section id="assignments" class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="mb-0">Assignments</h4>
+                    <p class="text-muted small mb-0">Student assignments and grading.</p>
+                </div>
+                <a href="{{ url_for('assignments.teacher_assignments') }}" class="btn btn-outline-secondary btn-sm">View Assignments</a>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h6 class="text-uppercase text-muted mb-2">Total Assignments</h6>
+                            <h3 class="mb-0">{{ assignment_count }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <p class="text-muted mb-1">Create and manage assignments from the teacher workspace.</p>
+                                <a href="{{ url_for('assignments.teacher_assignments') }}" class="btn btn-primary btn-sm">Go to Assignments</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

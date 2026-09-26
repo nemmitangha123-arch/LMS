@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">{{ form_title }}</h2>
+    <p class="text-muted mb-0">{{ exam.title }} — {{ exam.course_title }}</p>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if marks_used is defined and remaining_marks is defined %}
+<div class="alert alert-info">
+    <div class="mb-1"><strong>Exam total:</strong> {{ exam.total_marks }}</div>
+    <div class="mb-1"><strong>Marks used:</strong> {{ marks_used }}</div>
+    <div><strong>Remaining:</strong> {{ remaining_marks }}</div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Question</label>
+                <textarea name="question_text" class="form-control" rows="5" required>{% if question %}{{ question.question_text }}{% endif %}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Marks</label>
+                <input type="number" name="marks" class="form-control" min="0" step="0.5" value="{% if question %}{{ question.marks }}{% else %}5{% endif %}" required>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a href="{{ url_for('exams.manage_questions', exam_id=exam.id) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

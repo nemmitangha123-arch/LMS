@@ -1,0 +1,22 @@
+{% extends 'emails/security/base.html' %}
+{% block intro %}
+<p>We detected a login from a new location on your {{ app_name }} account.</p>
+{% endblock %}
+{% block content %}
+  <div class="section">
+    <div class="section-title">Location details</div>
+    <table class="details-table">
+      <tr><th>IP address</th><td>{{ ip_address or 'Unknown' }}</td></tr>
+      <tr><th>Location</th><td>{{ location.country or 'Unknown' }}, {{ location.city or 'Unknown' }}</td></tr>
+      <tr><th>Coordinates</th><td>{{ location.latitude or 'N/A' }}, {{ location.longitude or 'N/A' }}</td></tr>
+      <tr><th>Time</th><td>{{ login_time }}</td></tr>
+      <tr><th>User agent</th><td>{{ user_agent or 'Unknown' }}</td></tr>
+    </table>
+  </div>
+  <div class="section">
+    <p>If this login was not yours, please change your password immediately and review your active sessions.</p>
+    {% if website_url %}
+    <p><a class="button" href="{{ website_url }}">Manage security</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'emails/security/base.html' %}
+{% block intro %}
+<p>Multi-factor authentication (MFA) has been enabled for your {{ app_name }} account.</p>
+{% endblock %}
+{% block content %}
+  <div class="section">
+    <div class="section-title">Activation details</div>
+    <table class="details-table">
+      <tr><th>IP address</th><td>{{ ip_address or 'Unknown' }}</td></tr>
+      <tr><th>Device</th><td>{{ user_agent or 'Unknown' }}</td></tr>
+      <tr><th>Time</th><td>{{ login_time }}</td></tr>
+    </table>
+  </div>
+  <div class="section">
+    <p>If you did not enable MFA, please contact support immediately.</p>
+  </div>
+{% endblock %}

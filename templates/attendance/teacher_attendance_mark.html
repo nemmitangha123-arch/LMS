@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3 gap-3">
+                    <div>
+                        <p class="text-muted small mb-1">Attendance Management</p>
+                        <h2 class="mb-1">{{ course.title }}</h2>
+                        <p class="text-muted mb-0">Mark attendance and review recent records for this course.</p>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('attendance.teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Attendance Dashboard</a>
+                        <a href="{{ url_for('attendance.teacher_attendance_reports', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">Attendance Reports</a>
+                    </div>
+                </div>
+                {% if message %}
+                <div class="alert alert-success">{{ message }}</div>
+                {% endif %}
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body p-3 text-center">
+                                <h4 class="mb-1">{{ course_summary.total_students or 0 }}</h4>
+                                <p class="text-muted small mb-0">Total Students</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body p-3 text-center">
+                                <h4 class="mb-1">{{ course_summary.present_today or 0 }}</h4>
+                                <p class="text-muted small mb-0">Present Today</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body p-3 text-center">
+                                <h4 class="mb-1">{{ course_summary.absent_today or 0 }}</h4>
+                                <p class="text-muted small mb-0">Absent Today</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-body p-3 text-center">
+                                <h4 class="mb-1">{{ course_summary.attendance_rate or 0 }}%</h4>
+                                <p class="text-muted small mb-0">Attendance Rate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-3 align-items-end mb-4">
+                        <div class="col-sm-6 col-md-4">
+                            <label class="form-label">Class Date</label>
+                            <input type="date" name="class_date" class="form-control" value="{{ selected_date }}" required>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <button type="submit" class="btn btn-primary">Save Attendance</button>
+                        </div>
+                    </div>
+
+                    {% if students %}
+                    <div class="table-responsive mb-4">
+                        <table class="table table-borderless align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Email</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr>
+                                    <td>{{ student.full_name }}</td>
+                                    <td>{{ student.email }}</td>
+                                    <td class="text-center">
+                                        <input type="hidden" name="attendance_{{ student.student_id }}" id="attendance_{{ student.student_id }}" value="{{ existing_attendance.get(student.student_id, 'absent') }}">
+                                        <div class="d-flex justify-content-center">
+                                            <button type="button" class="btn btn-sm attendance-toggle {% if existing_attendance.get(student.student_id) == 'present' %}btn-success{% else %}btn-outline-secondary{% endif %}" data-student-id="{{ student.student_id }}">
+                                                {% if existing_attendance.get(student.student_id) == 'present' %}Present{% else %}Absent{% endif %}
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-light">No active students are enrolled in this course.</div>
+                    {% endif %}
+                </form>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h5 class="mb-0">Recent Attendance Records</h5>
+                                <p class="text-muted small mb-0">Latest attendance entries for this course.</p>
+                            </div>
+                        </div>
+                        {% if recent_records %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Student</th>
+                                        <th>Status</th>
+                                        <th>Marked at</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in recent_records %}
+                                    <tr>
+                                        <td>{{ record.class_date }}</td>
+                                        <td>{{ record.student_name }}</td>
+                                        <td class="text-capitalize">{{ record.status }}</td>
+                                        <td>{{ record.marked_at }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-light mb-0">No attendance records have been logged for this course yet.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.attendance-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var studentId = button.dataset.studentId;
+                var input = document.getElementById('attendance_' + studentId);
+                if (!input) {
+                    return;
+                }
+
+                if (input.value === 'present') {
+                    input.value = 'absent';
+                    button.textContent = 'Absent';
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-outline-secondary');
+                } else {
+                    input.value = 'present';
+                    button.textContent = 'Present';
+                    button.classList.remove('btn-outline-secondary');
+                    button.classList.add('btn-success');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

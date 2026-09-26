@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Recovery Codes{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Recovery Codes</h3>
+  <p>Store these recovery codes in a safe place. Each code can be used once.</p>
+  <ul class="list-group">
+    {% for c in codes %}
+    <li class="list-group-item font-monospace">{{ c }}</li>
+    {% endfor %}
+  </ul>
+  <a class="btn btn-secondary mt-3" href="{{ url_for('security.dashboard') }}">Back to Security Dashboard</a>
+</div>
+{% endblock %}

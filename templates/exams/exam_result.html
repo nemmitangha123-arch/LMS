@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.title }} — Result{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">{{ exam.title }}</h2>
+        <p class="text-muted mb-0">{{ exam.course_title }}</p>
+    </div>
+    <a href="{{ url_for('exams.student_exams') }}" class="btn btn-outline-secondary">Back to Exams</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if published %}
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="text-muted small">Score</div>
+                <div class="fs-3 fw-bold">{{ score }} / {{ total_marks }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted small">Percentage</div>
+                <div class="fs-3 fw-bold">{{ percentage | round(2) if percentage is not none else '—' }}%</div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted small">Grade</div>
+                <div class="fs-3 fw-bold">{{ grade or '—' }}</div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-muted small">Result</div>
+                <div class="fs-3 fw-bold">
+                    {% if result_status %}
+                        <span class="text-{{ 'success' if result_status == 'PASS' else 'danger' }}">{{ result_status }}</span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+                <div class="text-muted small">Passing threshold {{ passing_percentage }}%</div>
+            </div>
+        </div>
+        <div class="text-muted small">Submitted on {{ attempt.submitted_at }}</div>
+
+        <div class="row g-3 mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Question Breakdown</h5>
+                            <span class="text-muted small">Ordered by question order</span>
+                        </div>
+
+                        {% if question_results %}
+                            {% for question in question_results %}
+                            <div class="mb-4 pb-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="mb-1">Question {{ loop.index }}</h6>
+                                        <span class="badge rounded-pill bg-{{ 'info' if question.question_type == 'mcq' else 'secondary' }} text-uppercase small">{{ question.question_type }}</span>
+                                    </div>
+                                    <div class="text-end small text-muted">Total {{ question.marks }} pts</div>
+                                </div>
+                                <p class="mb-3">{{ question.question_text }}</p>
+
+                                {% if question.question_type == 'mcq' %}
+                                <div class="row gx-2 gy-2 mb-2">
+                                    <div class="col-md-6">
+                                        <div class="fw-semibold small">Student answer</div>
+                                        <div class="text-muted small">
+                                            {% if question.mcq_answer %}
+                                                {{ question.mcq_answer | upper }}
+                                                {% if question.mcq_answer == 'a' %} - {{ question.option_a }}{% elif question.mcq_answer == 'b' %} - {{ question.option_b }}{% elif question.mcq_answer == 'c' %} - {{ question.option_c }}{% elif question.mcq_answer == 'd' %} - {{ question.option_d }}{% endif %}
+                                            {% else %}
+                                                No answer
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="fw-semibold small">Correct answer</div>
+                                        <div class="text-muted small">
+                                            {% if question.correct_option %}
+                                                {{ question.correct_option | upper }}
+                                                {% if question.correct_option == 'a' %} - {{ question.option_a }}{% elif question.correct_option == 'b' %} - {{ question.option_b }}{% elif question.correct_option == 'c' %} - {{ question.option_c }}{% elif question.correct_option == 'd' %} - {{ question.option_d }}{% endif %}
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="mb-3">
+                                    <div class="fw-semibold small">Student answer</div>
+                                    <div class="text-muted small">{{ question.subjective_answer or 'No answer' }}</div>
+                                </div>
+                                {% endif %}
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="small text-muted">Marks awarded</div>
+                                    <div class="fw-semibold">
+                                        {% if question.marks_awarded is not none %}
+                                            {{ question.marks_awarded }} / {{ question.marks }}
+                                        {% else %}
+                                            Not graded yet / {{ question.marks }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="alert alert-light mb-0">No question data found for this exam.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning mb-0">Result not published yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'emails/security/base.html' %}
+{% block intro %}
+<p>Multi-factor authentication (MFA) has been disabled for your {{ app_name }} account.</p>
+{% endblock %}
+{% block content %}
+  <div class="section">
+    <div class="section-title">Change details</div>
+    <table class="details-table">
+      <tr><th>IP address</th><td>{{ ip_address or 'Unknown' }}</td></tr>
+      <tr><th>Device</th><td>{{ user_agent or 'Unknown' }}</td></tr>
+      <tr><th>Time</th><td>{{ login_time }}</td></tr>
+    </table>
+  </div>
+  <div class="section">
+    <p>If this was not you, please re-enable MFA and contact support immediately.</p>
+    {% if website_url %}
+    <p><a class="button" href="{{ website_url }}">Review security settings</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

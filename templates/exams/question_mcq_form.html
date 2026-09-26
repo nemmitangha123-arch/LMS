@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">{{ form_title }}</h2>
+    <p class="text-muted mb-0">{{ exam.title }} — {{ exam.course_title }}</p>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if marks_used is defined and remaining_marks is defined %}
+<div class="alert alert-info">
+    <div class="mb-1"><strong>Exam total:</strong> {{ exam.total_marks }}</div>
+    <div class="mb-1"><strong>Marks used:</strong> {{ marks_used }}</div>
+    <div><strong>Remaining:</strong> {{ remaining_marks }}</div>
+</div>
+{% endif %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Question</label>
+                <textarea name="question_text" class="form-control" rows="4" required>{% if question %}{{ question.question_text }}{% endif %}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Marks</label>
+                <input type="number" name="marks" class="form-control" min="0" step="0.5" value="{% if question %}{{ question.marks }}{% else %}1{% endif %}" required>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Option A</label>
+                    <input type="text" name="option_a" class="form-control" value="{% if question %}{{ question.option_a }}{% endif %}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Option B</label>
+                    <input type="text" name="option_b" class="form-control" value="{% if question %}{{ question.option_b }}{% endif %}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Option C</label>
+                    <input type="text" name="option_c" class="form-control" value="{% if question %}{{ question.option_c }}{% endif %}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Option D</label>
+                    <input type="text" name="option_d" class="form-control" value="{% if question %}{{ question.option_d }}{% endif %}" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Correct Option</label>
+                <select name="correct_option" class="form-select" required>
+                    <option value="">Select correct answer</option>
+                    <option value="a" {% if question and question.correct_option == 'a' %}selected{% endif %}>Option A</option>
+                    <option value="b" {% if question and question.correct_option == 'b' %}selected{% endif %}>Option B</option>
+                    <option value="c" {% if question and question.correct_option == 'c' %}selected{% endif %}>Option C</option>
+                    <option value="d" {% if question and question.correct_option == 'd' %}selected{% endif %}>Option D</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+            <a href="{{ url_for('exams.manage_questions', exam_id=exam.id) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

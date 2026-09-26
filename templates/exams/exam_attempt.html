@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}{{ exam.title }} — Exam{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">{{ exam.title }}</h2>
+        <p class="text-muted mb-0">{{ exam.course_title }} — {{ exam.duration_minutes }} minutes · {{ exam.total_marks }} marks</p>
+    </div>
+    <div class="text-end">
+        <div id="exam-timer" class="badge fs-5 px-3 py-2 text-bg-primary">--:--</div>
+        <div class="text-muted small mt-1">Time remaining</div>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="text-muted small">Started at</div>
+                <div>{{ attempt.started_at }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Duration</div>
+                <div>{{ exam.duration_minutes }} minutes</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Questions</div>
+                <div>{{ questions|length }}</div>
+            </div>
+        </div>
+        {% if exam.description %}
+        <hr>
+        <p class="mb-0 text-muted">{{ exam.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if questions %}
+<form method="post" id="exam-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for question in questions %}
+    {% set response = responses.get(question.id) %}
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="badge {% if question.question_type == 'mcq' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">
+                    {% if question.question_type == 'mcq' %}MCQ{% else %}Subjective{% endif %}
+                </span>
+                <span class="text-muted small">{{ question.marks }} mark{% if question.marks != 1 %}s{% endif %}</span>
+            </div>
+            <p class="fw-semibold mb-3">Q{{ question.question_order }}. {{ question.question_text }}</p>
+
+            {% if question.question_type == 'mcq' %}
+            <div class="vstack gap-2">
+                {% for option_key, option_label in [('a', question.option_a), ('b', question.option_b), ('c', question.option_c), ('d', question.option_d)] %}
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="q{{ question.id }}_{{ option_key }}" value="{{ option_key }}" {% if response and response.mcq_answer == option_key %}checked{% endif %}>
+                    <label class="form-check-label" for="q{{ question.id }}_{{ option_key }}">
+                        <span class="fw-semibold text-uppercase">{{ option_key }})</span> {{ option_label }}
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <textarea name="answer_{{ question.id }}" class="form-control" rows="5" placeholder="Type your answer here...">{% if response and response.subjective_answer %}{{ response.subjective_answer }}{% endif %}</textarea>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-flex gap-2">
+        <button type="submit" name="action" value="save" class="btn btn-outline-primary" id="save-btn">Save Responses</button>
+        <button type="submit" name="action" value="submit" class="btn btn-primary" id="submit-btn" onclick="return confirm('Submit your exam? You cannot change answers after submission.');">Submit Exam</button>
+    </div>
+</form>
+{% else %}
+<div class="alert alert-warning mb-0">This exam has no questions yet. Please check back later.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if questions %}
+<script>
+(function () {
+    let remaining = {{ remaining_seconds }};
+    const timerEl = document.getElementById('exam-timer');
+    const form = document.getElementById('exam-form');
+    const saveBtn = document.getElementById('save-btn');
+    let autoSubmitted = false;
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return m + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateTimerStyle() {
+        timerEl.classList.remove('text-bg-primary', 'text-bg-warning', 'text-bg-danger');
+        if (remaining <= 60) {
+            timerEl.classList.add('text-bg-danger');
+        } else if (remaining <= 300) {
+            timerEl.classList.add('text-bg-warning');
+        } else {
+            timerEl.classList.add('text-bg-primary');
+        }
+    }
+
+    function autoSubmitExam() {
+        if (autoSubmitted) return;
+        autoSubmitted = true;
+        saveBtn.disabled = true;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'action';
+        input.value = 'auto_submit';
+        form.appendChild(input);
+        form.submit();
+    }
+
+    function tick() {
+        if (remaining <= 0) {
+            timerEl.textContent = '0:00';
+            autoSubmitExam();
+            return;
+        }
+        timerEl.textContent = formatTime(remaining);
+        updateTimerStyle();
+        remaining -= 1;
+        setTimeout(tick, 1000);
+    }
+
+    timerEl.textContent = formatTime(remaining);
+    updateTimerStyle();
+    tick();
+})();
+</script>
+{% endif %}
+{% endblock %}

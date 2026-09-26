@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}{{ chapter.title }} - {{ subject.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.student_dashboard') }}">Student Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.enrolled_courses') }}">My Courses</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.course_detail', course_id=course.id) }}">{{ course.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.student_subject_detail', course_id=course.id, subject_id=subject.id) }}">{{ subject.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ chapter.title }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">{{ chapter.title }}</h2>
+        <p class="text-muted mb-0">{{ subject.title }} · {{ chapter.description or 'No description' }}</p>
+    </div>
+    <a href="{{ url_for('courses.student_subject_detail', course_id=course.id, subject_id=subject.id) }}" class="btn btn-outline-secondary btn-sm">← Back to Subject</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<section class="mb-5">
+    <h4 class="mb-3">Notes</h4>
+
+    {% if notes %}
+    <div class="list-group">
+        {% for note in notes %}
+        <div class="list-group-item">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="flex-grow-1">
+                    <h6 class="mb-1">{{ note.title }}</h6>
+                    <p class="mb-2 text-muted small">{{ note.description or 'No description' }}</p>
+                    <p class="mb-0 small text-muted">Uploaded: {{ note.uploaded_at }}</p>
+                    {% if note.summary %}
+                    <div class="alert alert-light border mt-3 mb-0 small">
+                        <strong>Summary</strong>
+                        <p class="mb-0 mt-2">{{ note.summary }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="btn-group">
+                    <a href="{{ url_for('courses.download_note', note_id=note.id) }}" class="btn btn-sm btn-primary">Download</a>
+                    <a href="{{ note.file_path }}" target="_blank" class="btn btn-sm btn-outline-secondary">Open</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-light mb-0">No notes for this chapter yet.</div>
+    {% endif %}
+</section>
+
+<section>
+    <h4 class="mb-3">Video Lectures</h4>
+
+    {% if videos %}
+    <div class="vstack gap-4">
+        {% for video in videos %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h5 class="mb-1">{{ video.title }}</h5>
+                        <p class="text-muted small mb-0">{{ video.description or 'No description' }}</p>
+                    </div>
+                    {% if video.completed %}
+                    <span class="badge bg-success">✓ Completed</span>
+                    {% else %}
+                    <span class="badge bg-secondary">○ Not Completed</span>
+                    {% endif %}
+                </div>
+
+                {% include "courses/_youtube_embed.html" %}
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                    {% if video.completed %}
+                    <span class="text-success small">
+                        ✓ Completed{% if video.completed_at %} · {{ video.completed_at }}{% endif %}
+                    </span>
+                    {% else %}
+                    <span class="text-muted small">○ Not Completed</span>
+                    <form method="post" action="{{ url_for('courses.mark_video_complete', video_id=video.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Mark as Completed</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-light mb-0">No videos for this chapter yet.</div>
+    {% endif %}
+</section>
+{% endblock %}

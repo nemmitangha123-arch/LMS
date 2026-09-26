@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+
+
+{% block title %}{{ chapter.title }} - {{ subject.title }}{% endblock %}
+
+
+
+{% block content %}
+
+<nav aria-label="breadcrumb" class="mb-4">
+
+    <ol class="breadcrumb bg-transparent p-0 mb-0">
+
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard.teacher_dashboard') }}">Teacher Dashboard</a></li>
+
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.list_courses') }}">My Courses</a></li>
+
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}">{{ course.title }}</a></li>
+
+        <li class="breadcrumb-item"><a href="{{ url_for('courses.teacher_subject_detail', course_id=course.id, subject_id=subject.id) }}">{{ subject.title }}</a></li>
+
+        <li class="breadcrumb-item active" aria-current="page">{{ chapter.title }}</li>
+
+    </ol>
+
+</nav>
+
+
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+
+    <div>
+
+        <h2 class="mb-1">{{ chapter.title }}</h2>
+
+        <p class="text-muted mb-0">{{ subject.title }} · {{ chapter.description or 'No description' }}</p>
+
+    </div>
+
+    <a href="{{ url_for('courses.teacher_subject_detail', course_id=course.id, subject_id=subject.id) }}" class="btn btn-outline-secondary btn-sm">← Back to Subject</a>
+
+</div>
+
+
+
+{% if error %}
+
+<div class="alert alert-danger">{{ error }}</div>
+
+{% endif %}
+
+{% if success %}
+
+<div class="alert alert-success">{{ success }}</div>
+
+{% endif %}
+
+
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+{% if messages %}
+
+{% for category, message in messages %}
+
+<div class="alert alert-{{ category }}">{{ message }}</div>
+
+{% endfor %}
+
+{% endif %}
+
+{% endwith %}
+
+
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <h5 class="card-title mb-3">Chapter Information</h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <strong>Title</strong>
+
+                <div>{{ chapter.title }}</div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <strong>Order</strong>
+
+                <div>{{ chapter.chapter_order }}</div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <strong>Subject</strong>
+
+                <div>{{ subject.title }}</div>
+
+            </div>
+
+            <div class="col-12">
+
+                <strong>Description</strong>
+
+                <div class="text-muted">{{ chapter.description or 'No description provided.' }}</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+    <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addNoteForm">Add Note</button>
+
+    <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addVideoForm">Add Video</button>
+
+</div>
+
+
+
+<div class="collapse mb-4" id="addNoteForm">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <h6 class="mb-3">Upload Note</h6>
+
+            <form method="post" action="{{ url_for('courses.upload_note', course_id=course.id) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input type="hidden" name="chapter_id" value="{{ chapter.id }}">
+
+                <input type="hidden" name="subject_id" value="{{ subject.id }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Title</label>
+
+                        <input type="text" class="form-control" name="title" required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">File</label>
+
+                        <input type="file" class="form-control" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx" required>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label class="form-label">Description</label>
+
+                        <textarea class="form-control" name="description" rows="2"></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3 text-end">
+
+                    <button type="submit" class="btn btn-primary btn-sm">Upload Note</button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div class="collapse mb-4" id="addVideoForm">
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <h6 class="mb-3">Add Video</h6>
+
+            <form method="post" action="{{ url_for('courses.upload_video', course_id=course.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <input type="hidden" name="chapter_id" value="{{ chapter.id }}">
+
+                <input type="hidden" name="subject_id" value="{{ subject.id }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Title</label>
+
+                        <input type="text" class="form-control" name="title" required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">YouTube URL</label>
+
+                        <input type="url" class="form-control" name="youtube_url" placeholder="https://www.youtube.com/watch?v=..." required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Duration (seconds)</label>
+
+                        <input type="number" class="form-control" name="duration_seconds" min="0">
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label class="form-label">Description</label>
+
+                        <textarea class="form-control" name="description" rows="2"></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3 text-end">
+
+                    <button type="submit" class="btn btn-primary btn-sm">Save Video</button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<section class="mb-5">
+
+    <h4 class="mb-3">Notes</h4>
+
+    {% if notes %}
+
+    <div class="list-group">
+
+        {% for note in notes %}
+
+        <div class="list-group-item">
+
+            <div class="d-flex justify-content-between align-items-start gap-3">
+
+                <div class="flex-grow-1">
+
+                    <h6 class="mb-1">{{ note.title }}</h6>
+
+                    <p class="mb-2 text-muted small">{{ note.description or 'No description' }}</p>
+
+                    <p class="mb-0 small text-muted">Uploaded: {{ note.uploaded_at }}</p>
+
+                    {% if note.summary %}
+
+                    <div class="alert alert-info mt-3 mb-0 small">
+
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+
+                            <strong>Summary</strong>
+
+                            {% if note.summary_source %}
+
+                            <span class="badge bg-secondary">{{ note.summary_source }}</span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <p class="mb-0 mt-2">{{ note.summary }}</p>
+
+                        {% if note.summary_generated_at %}
+
+                        <p class="mb-0 mt-2 text-muted">Generated: {{ note.summary_generated_at }}</p>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row flex-wrap gap-2">
+
+                    <form method="post" action="{{ url_for('courses.generate_note_summary', note_id=note.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" class="btn btn-sm btn-success">Generate Summary</button>
+
+                    </form>
+
+                    {% if note.summary %}
+
+                    <form method="post" action="{{ url_for('courses.delete_note_summary', note_id=note.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete Summary</button>
+
+                    </form>
+
+                    {% endif %}
+
+                    <a href="{{ url_for('courses.download_note', note_id=note.id) }}" class="btn btn-sm btn-primary">Download</a>
+
+                    <a href="{{ note.file_path }}" target="_blank" class="btn btn-sm btn-outline-secondary">Open</a>
+
+                    <a href="{{ url_for('courses.edit_note', note_id=note.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+
+                    <form method="post" action="{{ url_for('courses.delete_note', note_id=note.id) }}" class="d-inline" onsubmit="return confirm('Delete this note? This will remove the file and cannot be undone.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-light mb-0">No notes for this chapter yet.</div>
+
+    {% endif %}
+
+</section>
+
+
+
+<section>
+
+    <h4 class="mb-3">Videos</h4>
+
+    {% if videos %}
+
+    <div class="vstack gap-4">
+
+        {% for video in videos %}
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <h6 class="mb-1">{{ video.title }}</h6>
+
+                <p class="mb-3 text-muted small">{{ video.description or 'No description' }}</p>
+
+                {% include "courses/_youtube_embed.html" %}
+
+                <div class="mt-3 d-flex gap-2">
+                    <a href="{{ url_for('courses.edit_video', video_id=video.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <form method="post" action="{{ url_for('courses.delete_video', video_id=video.id) }}" onsubmit="return confirm('Delete this video?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-light mb-0">No videos for this chapter yet.</div>
+
+    {% endif %}
+
+</section>
+
+
+
+{% if videos and video_analytics %}
+
+<section class="mt-5">
+
+    <h4 class="mb-3">Video Completion Analytics</h4>
+
+    <p class="text-muted small mb-3">How many enrolled students marked each video as completed.</p>
+
+    <div class="table-responsive">
+
+        <table class="table table-sm align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+
+                    <th>Video Title</th>
+
+                    <th class="text-center">Students Completed</th>
+
+                    <th class="text-end">Completion %</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in video_analytics %}
+
+                <tr>
+
+                    <td>{{ row.title }}</td>
+
+                    <td class="text-center">{{ row.students_completed }} / {{ row.total_students }}</td>
+
+                    <td class="text-end">{{ row.completion_percentage }}%</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+

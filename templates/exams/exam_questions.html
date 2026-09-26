@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Exam Questions{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ exam.title }}</h2>
+        <p class="text-muted mb-0">{{ exam.course_title }} — manage MCQ and subjective questions.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('exams.create_mcq_question', exam_id=exam.id) }}" class="btn btn-primary">Add MCQ</a>
+        <a href="{{ url_for('exams.create_subjective_question', exam_id=exam.id) }}" class="btn btn-outline-primary">Add Subjective</a>
+        <a href="{{ url_for('exams.teacher_exams') }}" class="btn btn-outline-secondary">Back to Exams</a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="card border-0 bg-light p-3 h-100">
+            <div class="text-muted small">Maximum Marks</div>
+            <div class="fs-4 fw-semibold">{{ exam.total_marks }}</div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="card border-0 bg-light p-3 h-100">
+            <div class="text-muted small">Marks Used</div>
+            <div class="fs-4 fw-semibold">{{ marks_used }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 bg-light p-3 h-100">
+            <div class="text-muted small">Remaining Marks</div>
+            <div class="fs-4 fw-semibold">{{ remaining_marks }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if questions %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Type</th>
+                        <th>Question</th>
+                        <th>Marks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for question in questions %}
+                    <tr>
+                        <td>{{ question.question_order }}</td>
+                        <td>
+                            {% if question.question_type == 'mcq' %}
+                            <span class="badge text-bg-primary">MCQ</span>
+                            {% else %}
+                            <span class="badge text-bg-secondary">Subjective</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div>{{ question.question_text }}</div>
+                            {% if question.question_type == 'mcq' %}
+                            <div class="text-muted small mt-1">
+                                A) {{ question.option_a }} |
+                                B) {{ question.option_b }} |
+                                C) {{ question.option_c }} |
+                                D) {{ question.option_d }}
+                                <span class="ms-2">Correct: {{ question.correct_option|upper }}</span>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ question.marks }}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                {% if question.question_type == 'mcq' %}
+                                <a href="{{ url_for('exams.edit_mcq_question', exam_id=exam.id, question_id=question.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                {% else %}
+                                <a href="{{ url_for('exams.edit_subjective_question', exam_id=exam.id, question_id=question.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                {% endif %}
+                                <form method="post" action="{{ url_for('exams.delete_question', exam_id=exam.id, question_id=question.id) }}" class="m-0" onsubmit="return confirm('Delete this question?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No questions added yet. Use Add MCQ or Add Subjective to get started.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,585 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Certificate Designer{% endblock %}
+
+{% block admin_title %}Certificate Designer{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1 class="h3 mb-1">Certificate Designer</h1>
+        <p class="text-muted mb-0">Drag elements on the canvas, edit font and alignment, then save layout coordinates.</p>
+    </div>
+</div>
+
+<form id="certificate_designer_form" action="{{ url_for('admin.save_certificate_designer') }}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if template %}
+        <input type="hidden" name="template_id" value="{{ template.id }}">
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Template Assets</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="template_name" class="form-label">Template Name</label>
+                            <input type="text" id="template_name" name="template_name" class="form-control" placeholder="Enter template name" value="{{ template.template_name if template else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="logo_image" class="form-label">LMS Logo</label>
+                            <input class="form-control" type="file" id="logo_image" name="logo_image" accept="image/png, image/jpeg">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="director_signature" class="form-label">Director Signature</label>
+                            <input class="form-control" type="file" id="director_signature" name="director_signature" accept="image/png, image/jpeg">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="instructor_signature" class="form-label">Instructor Signature</label>
+                            <input class="form-control" type="file" id="instructor_signature" name="instructor_signature" accept="image/png, image/jpeg">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Certificate Canvas</h5>
+                </div>
+                <div class="card-body">
+                    <div id="designer_canvas" class="position-relative mx-auto border bg-white" style="width:860px; height:610px; min-height:610px; overflow:hidden;">
+                        <img id="preview_background" src="{% if template and template.template_image %}{{ url_for('static', filename='uploads/certificate_templates/' ~ template.template_image) }}{% endif %}" alt="Background Preview" class="position-absolute top-0 start-0 w-100 h-100" style="object-fit:cover;">
+                        <div id="preview_student_name" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="student_name" data-element="student_name" style="left:400px; top:350px; width:260px; height:40px; cursor:grab; display:flex; align-items:center; justify-content:center; background:transparent;">
+                            <span id="preview_student_name_text" class="text-secondary" style="width:100%; text-align:center;">{{ '{{student_name}}' }}</span>
+                        </div>
+                        <div id="preview_course_name" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="course_name" data-element="course_name" style="left:400px; top:300px; width:260px; height:36px; cursor:grab; display:flex; align-items:center; justify-content:center; background:transparent;">
+                            <span id="preview_course_name_text" class="text-secondary" style="width:100%; text-align:center;">{{ '{{course_name}}' }}</span>
+                        </div>
+                        <div id="preview_issue_date" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="issue_date" data-element="issue_date" style="left:250px; top:180px; width:200px; height:32px; cursor:grab; display:{{ 'flex' if not template or template.get('show_issue_date', 1) else 'none' }}; align-items:center; justify-content:center; background:transparent;">
+                            <span id="preview_issue_date_text" class="text-secondary" style="width:100%; text-align:center;">{{ '{{issue_date}}' }}</span>
+                        </div>
+                        <div id="preview_certificate_number" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="certificate_number" data-element="certificate_number" style="left:550px; top:180px; width:240px; height:32px; cursor:grab; display:{{ 'flex' if not template or template.get('show_certificate_number', 1) else 'none' }}; align-items:center; justify-content:center; background:transparent;">
+                            <span id="preview_certificate_number_text" class="text-secondary" style="width:100%; text-align:center;">{{ '{{certificate_number}}' }}</span>
+                        </div>
+                        <div id="preview_logo_wrapper" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="logo" data-element="logo" style="left:{{ template.logo_x if template and template.logo_x is not none else 100 }}px; top:{{ template.logo_y if template and template.logo_y is not none else 525 }}px; width:{{ template.logo_width if template and template.logo_width is not none else 120 }}px; height:{{ template.logo_height if template and template.logo_height is not none else 40 }}px; cursor:grab; display:{{ 'flex' if not template or template.get('show_logo', 1) else 'none' }}; align-items:center; justify-content:center; background:transparent;">
+                            <img id="preview_logo" src="{% if template and template.logo_image %}{{ url_for('static', filename='uploads/certificate_templates/' ~ template.logo_image) }}{% endif %}" alt="Logo" class="img-fluid" style="max-height:100%; max-width:100%; display:{{ 'block' if template and template.logo_image else 'none' }};">
+                            <span id="preview_logo_placeholder" class="text-muted small" style="display:{{ 'none' if template and template.logo_image else 'block' }};">Logo</span>
+                        </div>
+                        <div id="preview_director_signature" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="director_signature" data-element="director_signature" style="left:{{ template.director_signature_x if template and template.director_signature_x is not none else 230 }}px; top:{{ template.director_signature_y if template and template.director_signature_y is not none else 85 }}px; width:{{ template.director_signature_width if template and template.director_signature_width is not none else 150 }}px; height:{{ template.director_signature_height if template and template.director_signature_height is not none else 50 }}px; cursor:grab; display:{{ 'flex' if not template or template.get('show_director_signature', 1) else 'none' }}; align-items:center; justify-content:center; background:transparent;">
+                            <img id="preview_director_signature_img" src="{% if template and template.director_signature_image %}{{ url_for('static', filename='uploads/certificate_templates/' ~ template.director_signature_image) }}{% endif %}" alt="Director Signature" class="img-fluid" style="max-height:100%; max-width:100%; display:{{ 'block' if template and template.director_signature_image else 'none' }};">
+                            <span id="preview_director_signature_placeholder" class="text-muted small" style="display:{{ 'none' if template and template.director_signature_image else 'block' }};">Director Signature</span>
+                        </div>
+                        <div id="preview_instructor_signature" class="draggable-element position-absolute rounded px-2 py-1 border border-dashed border-secondary" data-field-prefix="instructor_signature" data-element="instructor_signature" style="left:{{ template.instructor_signature_x if template and template.instructor_signature_x is not none else 620 }}px; top:{{ template.instructor_signature_y if template and template.instructor_signature_y is not none else 85 }}px; width:{{ template.instructor_signature_width if template and template.instructor_signature_width is not none else 150 }}px; height:{{ template.instructor_signature_height if template and template.instructor_signature_height is not none else 50 }}px; cursor:grab; display:{{ 'flex' if not template or template.get('show_instructor_signature', 1) else 'none' }}; align-items:center; justify-content:center; background:transparent;">
+                            <img id="preview_instructor_signature_img" src="{% if template and template.instructor_signature_image %}{{ url_for('static', filename='uploads/certificate_templates/' ~ template.instructor_signature_image) }}{% endif %}" alt="Instructor Signature" class="img-fluid" style="max-height:100%; max-width:100%; display:{{ 'block' if template and template.instructor_signature_image else 'none' }};">
+                            <span id="preview_instructor_signature_placeholder" class="text-muted small" style="display:{{ 'none' if template and template.instructor_signature_image else 'block' }};">Instructor Signature</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Selected Element</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Element</label>
+                        <input type="text" id="selected_element_name" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">X Coordinate</label>
+                        <input type="number" id="property_x" class="form-control" min="0">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Y Coordinate</label>
+                        <input type="number" id="property_y" class="form-control" min="0">
+                    </div>
+                    <div id="size-properties" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label">Width</label>
+                            <input type="number" id="property_width" class="form-control" min="1">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Height</label>
+                            <input type="number" id="property_height" class="form-control" min="1">
+                        </div>
+                    </div>
+                    <div id="text-properties">
+                        <div class="mb-3">
+                            <label class="form-label">Font Size</label>
+                            <input type="number" id="property_font_size" class="form-control" min="8" max="80">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Font Family</label>
+                            <select id="property_font_family" class="form-select">
+                                <option value="Helvetica">Helvetica</option>
+                                <option value="Helvetica-Bold">Helvetica Bold</option>
+                                <option value="Times-Roman">Times New Roman</option>
+                                <option value="Courier">Courier</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Text Color</label>
+                            <input type="color" id="property_color" class="form-control form-control-color" value="#111111">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Alignment</label>
+                            <select id="property_alignment" class="form-select">
+                                <option value="left">Left</option>
+                                <option value="center">Center</option>
+                                <option value="right">Right</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Visibility Controls</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input visibility-toggle" type="checkbox" id="show_logo_checkbox" data-show-field="show_logo" {% if not template or template.get('show_logo', 1) %}checked{% endif %}>
+                        <label class="form-check-label" for="show_logo_checkbox">Show Logo</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input visibility-toggle" type="checkbox" id="show_issue_date_checkbox" data-show-field="show_issue_date" {% if not template or template.get('show_issue_date', 1) %}checked{% endif %}>
+                        <label class="form-check-label" for="show_issue_date_checkbox">Show Issue Date</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input visibility-toggle" type="checkbox" id="show_certificate_number_checkbox" data-show-field="show_certificate_number" {% if not template or template.get('show_certificate_number', 1) %}checked{% endif %}>
+                        <label class="form-check-label" for="show_certificate_number_checkbox">Show Certificate Number</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input visibility-toggle" type="checkbox" id="show_director_signature_checkbox" data-show-field="show_director_signature" {% if not template or template.get('show_director_signature', 1) %}checked{% endif %}>
+                        <label class="form-check-label" for="show_director_signature_checkbox">Show Director Signature</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input visibility-toggle" type="checkbox" id="show_instructor_signature_checkbox" data-show-field="show_instructor_signature" {% if not template or template.get('show_instructor_signature', 1) %}checked{% endif %}>
+                        <label class="form-check-label" for="show_instructor_signature_checkbox">Show Instructor Signature</label>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:none;">
+                {% set defaults = {
+                    'student_name_x': 400, 'student_name_y': 350, 'student_name_font_size': 28, 'student_name_font_family': 'Helvetica-Bold', 'student_name_color': '#111111', 'student_name_alignment': 'center',
+                    'course_name_x': 400, 'course_name_y': 300, 'course_name_font_size': 20, 'course_name_font_family': 'Helvetica', 'course_name_color': '#333333', 'course_name_alignment': 'center',
+                    'issue_date_x': 250, 'issue_date_y': 180, 'issue_date_font_size': 14, 'issue_date_font_family': 'Helvetica', 'issue_date_color': '#333333', 'issue_date_alignment': 'center',
+                    'certificate_number_x': 550, 'certificate_number_y': 180, 'certificate_number_font_size': 14, 'certificate_number_font_family': 'Helvetica', 'certificate_number_color': '#333333', 'certificate_number_alignment': 'center',
+                    'title_x': 400, 'title_y': 500, 'title_font_size': 22, 'title_font_family': 'Helvetica-Bold', 'title_color': '#222222', 'title_alignment': 'center',
+                    'logo_x': 100, 'logo_y': 525, 'logo_width': 120, 'logo_height': 40,
+                    'director_signature_x': 230, 'director_signature_y': 85, 'director_signature_width': 150, 'director_signature_height': 50,
+                    'instructor_signature_x': 620, 'instructor_signature_y': 85, 'instructor_signature_width': 150, 'instructor_signature_height': 50,
+                    'show_logo': 1, 'show_issue_date': 1, 'show_certificate_number': 1, 'show_director_signature': 1, 'show_instructor_signature': 1,
+                } %}
+                {% for field_name in [
+                    'student_name_x', 'student_name_y', 'student_name_font_size', 'student_name_font_family', 'student_name_color', 'student_name_alignment',
+                    'course_name_x', 'course_name_y', 'course_name_font_size', 'course_name_font_family', 'course_name_color', 'course_name_alignment',
+                    'issue_date_x', 'issue_date_y', 'issue_date_font_size', 'issue_date_font_family', 'issue_date_color', 'issue_date_alignment',
+                    'certificate_number_x', 'certificate_number_y', 'certificate_number_font_size', 'certificate_number_font_family', 'certificate_number_color', 'certificate_number_alignment',
+                    'title_x', 'title_y', 'title_font_size', 'title_font_family', 'title_color', 'title_alignment',
+                    'logo_x', 'logo_y', 'logo_width', 'logo_height',
+                    'director_signature_x', 'director_signature_y', 'director_signature_width', 'director_signature_height',
+                    'instructor_signature_x', 'instructor_signature_y', 'instructor_signature_width', 'instructor_signature_height',
+                    'show_logo', 'show_issue_date', 'show_certificate_number', 'show_director_signature', 'show_instructor_signature'
+                ] %}
+                    <input type="hidden" id="{{ field_name }}" name="{{ field_name }}" value="{{ template[field_name] if template and template[field_name] is not none else defaults[field_name] }}">
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary">Save Designer Settings</button>
+        </div>
+    </div>
+</form>
+
+<script>
+    const CANVAS_WIDTH = 860;
+    const CANVAS_HEIGHT = 610;
+
+    const elementConfig = {
+        title: { textOnly: true, defaultText: 'Certificate of Completion' },
+        student_name: { textOnly: true, defaultText: '{{student_name}}' },
+        course_name: { textOnly: true, defaultText: '{{course_name}}' },
+        issue_date: { textOnly: true, defaultText: '{{issue_date}}' },
+        certificate_number: { textOnly: true, defaultText: '{{certificate_number}}' },
+        logo: { textOnly: false, sizeOnly: true, defaultText: 'Logo' },
+        director_signature: { textOnly: false, sizeOnly: true, defaultText: 'Director Signature' },
+        instructor_signature: { textOnly: false, sizeOnly: true, defaultText: 'Instructor Signature' },
+    };
+
+    let selectedElement = null;
+    let dragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    function getHiddenInput(name) {
+        return document.getElementById(name);
+    }
+
+    function parseNumber(value, fallback = 0) {
+        const num = parseInt(value, 10);
+        return Number.isFinite(num) ? num : fallback;
+    }
+
+    function resolveElementLeft(element) {
+        const left = element.style.left || window.getComputedStyle(element).left;
+        return parseFloat(left) || 0;
+    }
+
+    function resolveElementTop(element) {
+        const top = element.style.top || window.getComputedStyle(element).top;
+        return parseFloat(top) || 0;
+    }
+
+    function getElementPositionValue(element, axis) {
+        return axis === 'x' ? resolveElementLeft(element) : resolveElementTop(element);
+    }
+
+    function setElementPosition(element, x, y) {
+        element.style.left = `${x}px`;
+        element.style.top = `${y}px`;
+    }
+
+    function setSelected(element) {
+        if (!element) return;
+        selectedElement = element;
+        document.querySelectorAll('.draggable-element').forEach((el) => {
+            el.classList.toggle('border-primary', el === element);
+            el.classList.toggle('border-transparent', el !== element);
+        });
+        updatePropertiesPanel();
+    }
+
+    function updatePropertiesPanel() {
+        if (!selectedElement) return;
+        const prefix = selectedElement.dataset.fieldPrefix;
+        const nameLabel = selectedElement.dataset.element.replace('_', ' ');
+        document.getElementById('selected_element_name').value = nameLabel.charAt(0).toUpperCase() + nameLabel.slice(1);
+        const xInput = getHiddenInput(`${prefix}_x`);
+        const yInput = getHiddenInput(`${prefix}_y`);
+        document.getElementById('property_x').value = xInput ? xInput.value : 0;
+        document.getElementById('property_y').value = yInput ? yInput.value : 0;
+
+        const config = elementConfig[selectedElement.dataset.element];
+        const textProps = config.textOnly;
+        const sizeProps = config.sizeOnly;
+
+        document.getElementById('text-properties').style.display = textProps ? 'block' : 'none';
+        document.getElementById('size-properties').style.display = sizeProps ? 'block' : 'none';
+
+        if (textProps) {
+            document.getElementById('property_font_size').value = getHiddenInput(`${prefix}_font_size`).value;
+            document.getElementById('property_font_family').value = getHiddenInput(`${prefix}_font_family`).value;
+            document.getElementById('property_color').value = getHiddenInput(`${prefix}_color`).value;
+            document.getElementById('property_alignment').value = getHiddenInput(`${prefix}_alignment`).value;
+        }
+        if (sizeProps) {
+            document.getElementById('property_width').value = getHiddenInput(`${prefix}_width`).value;
+            document.getElementById('property_height').value = getHiddenInput(`${prefix}_height`).value;
+        }
+    }
+
+    function applyElementStyles(element) {
+        const prefix = element.dataset.fieldPrefix;
+        const alignment = getHiddenInput(`${prefix}_alignment`).value || 'center';
+        element.style.left = `${getHiddenInput(`${prefix}_x`).value}px`;
+        element.style.top = `${getHiddenInput(`${prefix}_y`).value}px`;
+
+        if (alignment === 'center') {
+            element.style.transform = 'translateX(-50%)';
+        } else if (alignment === 'right') {
+            element.style.transform = 'translateX(-100%)';
+        } else {
+            element.style.transform = 'translateX(0)';
+        }
+
+        if (elementConfig[element.dataset.element].textOnly) {
+            element.style.fontSize = `${getHiddenInput(`${prefix}_font_size`).value}px`;
+            element.style.fontFamily = getHiddenInput(`${prefix}_font_family`).value;
+            element.style.color = getHiddenInput(`${prefix}_color`).value;
+            element.style.textAlign = alignment;
+        }
+
+        if (elementConfig[element.dataset.element].sizeOnly) {
+            element.style.width = `${getHiddenInput(`${prefix}_width`).value}px`;
+            element.style.height = `${getHiddenInput(`${prefix}_height`).value}px`;
+        }
+    }
+
+    function syncHiddenFields(element) {
+        if (!element) return;
+        const prefix = element.dataset.fieldPrefix;
+        const xValue = Math.round(getElementPositionValue(element, 'x'));
+        const yValue = Math.round(getElementPositionValue(element, 'y'));
+        getHiddenInput(`${prefix}_x`).value = xValue;
+        getHiddenInput(`${prefix}_y`).value = yValue;
+
+        if (prefix === 'student_name') {
+            console.log('DESIGNER SYNC student_name coords', { x: xValue, y: yValue, styleLeft: element.style.left, styleTop: element.style.top });
+        }
+
+        if (elementConfig[element.dataset.element].textOnly) {
+            getHiddenInput(`${prefix}_font_size`).value = parseNumber(element.style.fontSize, 14);
+            getHiddenInput(`${prefix}_font_family`).value = element.style.fontFamily.replace(/"/g, '') || 'Helvetica';
+            getHiddenInput(`${prefix}_color`).value = element.style.color || '#111111';
+            getHiddenInput(`${prefix}_alignment`).value = document.getElementById('property_alignment').value || 'center';
+        }
+
+        if (elementConfig[element.dataset.element].sizeOnly) {
+            getHiddenInput(`${prefix}_width`).value = parseNumber(element.style.width, 120);
+            getHiddenInput(`${prefix}_height`).value = parseNumber(element.style.height, 40);
+        }
+    }
+
+    function updateSelectedCoordinates() {
+        if (!selectedElement) return;
+        const prefix = selectedElement.dataset.fieldPrefix;
+        const x = parseNumber(document.getElementById('property_x').value, 0);
+        const y = parseNumber(document.getElementById('property_y').value, 0);
+        getHiddenInput(`${prefix}_x`).value = x;
+        getHiddenInput(`${prefix}_y`).value = y;
+        setElementPosition(selectedElement, x, y);
+        syncHiddenFields(selectedElement);
+        if (prefix === 'student_name') {
+            console.log('DESIGNER PROPERTY UPDATE student_name coords', { x, y });
+        }
+    }
+
+    function updateSelectedTextProperties() {
+        if (!selectedElement || !elementConfig[selectedElement.dataset.element].textOnly) return;
+        const prefix = selectedElement.dataset.fieldPrefix;
+        const fontSize = parseNumber(document.getElementById('property_font_size').value, 14);
+        const fontFamily = document.getElementById('property_font_family').value;
+        const color = document.getElementById('property_color').value;
+        const alignment = document.getElementById('property_alignment').value;
+
+        getHiddenInput(`${prefix}_font_size`).value = fontSize;
+        getHiddenInput(`${prefix}_font_family`).value = fontFamily;
+        getHiddenInput(`${prefix}_color`).value = color;
+        getHiddenInput(`${prefix}_alignment`).value = alignment;
+
+        selectedElement.style.fontSize = `${fontSize}px`;
+        selectedElement.style.fontFamily = fontFamily;
+        selectedElement.style.color = color;
+        selectedElement.style.textAlign = alignment;
+
+        if (alignment === 'center') {
+            selectedElement.style.transform = 'translateX(-50%)';
+        } else if (alignment === 'right') {
+            selectedElement.style.transform = 'translateX(-100%)';
+        } else {
+            selectedElement.style.transform = 'translateX(0)';
+        }
+    }
+
+    function updateSelectedSizeProperties() {
+        if (!selectedElement || !elementConfig[selectedElement.dataset.element].sizeOnly) return;
+        const prefix = selectedElement.dataset.fieldPrefix;
+        const width = parseNumber(document.getElementById('property_width').value, 120);
+        const height = parseNumber(document.getElementById('property_height').value, 40);
+
+        getHiddenInput(`${prefix}_width`).value = width;
+        getHiddenInput(`${prefix}_height`).value = height;
+
+        selectedElement.style.width = `${width}px`;
+        selectedElement.style.height = `${height}px`;
+        syncHiddenFields(selectedElement);
+    }
+
+    function makeDraggable(element) {
+        element.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            setSelected(element);
+            dragging = true;
+            const canvasRect = document.getElementById('designer_canvas').getBoundingClientRect();
+            const currentX = getElementPositionValue(element, 'x');
+            const currentY = getElementPositionValue(element, 'y');
+            dragOffsetX = event.clientX - (canvasRect.left + currentX);
+            dragOffsetY = event.clientY - (canvasRect.top + currentY);
+            element.setPointerCapture(event.pointerId);
+        });
+
+        element.addEventListener('pointermove', (event) => {
+            if (!dragging || selectedElement !== element) return;
+            const canvasRect = document.getElementById('designer_canvas').getBoundingClientRect();
+            let x = event.clientX - canvasRect.left - dragOffsetX;
+            let y = event.clientY - canvasRect.top - dragOffsetY;
+            x = Math.max(0, Math.min(CANVAS_WIDTH, x));
+            y = Math.max(0, Math.min(CANVAS_HEIGHT, y));
+            element.style.left = `${x}px`;
+            element.style.top = `${y}px`;
+            syncHiddenFields(element);
+            document.getElementById('property_x').value = Math.round(x);
+            document.getElementById('property_y').value = Math.round(y);
+        });
+
+        element.addEventListener('pointerup', () => {
+            const prefix = element.dataset.fieldPrefix;
+            const x = getElementPositionValue(element, 'x');
+            const y = getElementPositionValue(element, 'y');
+            if (prefix === 'student_name') {
+                console.log('DRAG END', prefix, x, y);
+                console.log('HIDDEN INPUT VALUES', document.getElementById(prefix + '_x')?.value, document.getElementById(prefix + '_y')?.value);
+            }
+            dragging = false;
+        });
+
+        element.addEventListener('pointerleave', () => {
+            dragging = false;
+        });
+
+        element.addEventListener('click', () => {
+            setSelected(element);
+        });
+    }
+
+    function initializeElement(element) {
+        const prefix = element.dataset.fieldPrefix;
+        const xInput = getHiddenInput(`${prefix}_x`);
+        const yInput = getHiddenInput(`${prefix}_y`);
+        if (xInput && yInput) {
+            element.style.left = `${xInput.value}px`;
+            element.style.top = `${yInput.value}px`;
+        }
+        if (elementConfig[element.dataset.element].textOnly) {
+            const sizeInput = getHiddenInput(`${prefix}_font_size`);
+            const familyInput = getHiddenInput(`${prefix}_font_family`);
+            const colorInput = getHiddenInput(`${prefix}_color`);
+            const alignmentInput = getHiddenInput(`${prefix}_alignment`);
+            if (sizeInput) element.style.fontSize = `${sizeInput.value}px`;
+            if (familyInput) element.style.fontFamily = familyInput.value;
+            if (colorInput) element.style.color = colorInput.value;
+            const alignment = alignmentInput ? alignmentInput.value : 'center';
+            element.style.textAlign = alignment;
+            if (alignment === 'center') {
+                element.style.transform = 'translateX(-50%)';
+            } else if (alignment === 'right') {
+                element.style.transform = 'translateX(-100%)';
+            } else {
+                element.style.transform = 'translateX(0)';
+            }
+        }
+        if (elementConfig[element.dataset.element].sizeOnly) {
+            const widthInput = getHiddenInput(`${prefix}_width`);
+            const heightInput = getHiddenInput(`${prefix}_height`);
+            if (widthInput) element.style.width = `${widthInput.value}px`;
+            if (heightInput) element.style.height = `${heightInput.value}px`;
+        }
+        makeDraggable(element);
+    }
+
+    function initDesigner() {
+        document.querySelectorAll('.draggable-element').forEach(initializeElement);
+        document.getElementById('property_x').addEventListener('input', updateSelectedCoordinates);
+        document.getElementById('property_y').addEventListener('input', updateSelectedCoordinates);
+        document.getElementById('property_font_size').addEventListener('input', updateSelectedTextProperties);
+        document.getElementById('property_font_family').addEventListener('change', updateSelectedTextProperties);
+        document.getElementById('property_color').addEventListener('input', updateSelectedTextProperties);
+        document.getElementById('property_alignment').addEventListener('change', updateSelectedTextProperties);
+        document.getElementById('property_width').addEventListener('input', updateSelectedSizeProperties);
+        document.getElementById('property_height').addEventListener('input', updateSelectedSizeProperties);
+
+        document.querySelectorAll('.visibility-toggle').forEach((checkbox) => {
+            checkbox.addEventListener('change', (event) => {
+                const fieldName = event.target.dataset.showField;
+                const hiddenInput = getHiddenInput(fieldName);
+                if (hiddenInput) {
+                    hiddenInput.value = event.target.checked ? '1' : '0';
+                }
+                const elementName = fieldName.replace('show_', '');
+                const previewElement = document.getElementById(`preview_${elementName}`) || document.getElementById(`preview_${elementName}_wrapper`);
+                if (previewElement) {
+                    previewElement.style.display = event.target.checked ? 'flex' : 'none';
+                }
+            });
+        });
+
+        const form = document.getElementById('certificate_designer_form');
+        if (form) {
+            form.addEventListener('submit', (event) => {
+                console.log('DESIGNER FORM SUBMIT student_name_x=', getHiddenInput('student_name_x').value, 'student_name_y=', getHiddenInput('student_name_y').value);
+                console.log('DESIGNER FORM SUBMIT raw hidden inputs', {
+                    student_name_x: getHiddenInput('student_name_x').value,
+                    student_name_y: getHiddenInput('student_name_y').value,
+                    course_name_x: getHiddenInput('course_name_x').value,
+                    course_name_y: getHiddenInput('course_name_y').value,
+                });
+            });
+        }
+
+        const initialElement = document.querySelector('.draggable-element');
+        if (initialElement) {
+            setSelected(initialElement);
+        }
+
+        document.getElementById('logo_image').addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            const img = document.getElementById('preview_logo');
+            const placeholder = document.getElementById('preview_logo_placeholder');
+            if (!file) {
+                img.src = '';
+                img.style.display = 'none';
+                placeholder.style.display = 'block';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+                img.src = loadEvent.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('director_signature').addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            const img = document.getElementById('preview_director_signature_img');
+            const placeholder = document.getElementById('preview_director_signature_placeholder');
+            if (!file) {
+                img.src = '';
+                img.style.display = 'none';
+                placeholder.style.display = 'block';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+                img.src = loadEvent.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('instructor_signature').addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            const img = document.getElementById('preview_instructor_signature_img');
+            const placeholder = document.getElementById('preview_instructor_signature_placeholder');
+            if (!file) {
+                img.src = '';
+                img.style.display = 'none';
+                placeholder.style.display = 'block';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+                img.src = loadEvent.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initDesigner);
+</script>
+{% endblock %}

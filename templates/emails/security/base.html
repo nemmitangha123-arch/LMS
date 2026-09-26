@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { margin: 0; padding: 0; background-color: #f4f6f9; font-family: Arial, sans-serif; color: #333333; }
+    .email-container { width: 100%; max-width: 680px; margin: 0 auto; background: #ffffff; background-color: var(--card-bg, #ffffff); border-radius: 10px; overflow: hidden; }
+    .email-header { background-color: #0d6efd; background-color: var(--navbar-bg, #0d6efd); color: #ffffff; color: var(--text-color, #ffffff); padding: 24px; text-align: center; }
+    .email-header h1 { margin: 0; font-size: 24px; }
+    .email-body { padding: 24px; }
+    .section { margin-bottom: 22px; }
+    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+    .details-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .details-table td { padding: 10px; border: 1px solid #e9ecef; }
+    .details-table th { padding: 10px; border: 1px solid #e9ecef; background-color: var(--bg-color, #f8f9fa); text-align: left; }
+    .button { display: inline-block; padding: 12px 20px; background-color: #0d6efd; background-color: var(--navbar-bg, #0d6efd); color: #ffffff !important; text-decoration: none; border-radius: 6px; }
+    .footer { padding: 20px 24px; font-size: 13px; color: #6c757d; color: var(--muted, #6c757d); background: var(--bg-color, #f8f9fa); }
+    .code-box { background: var(--bg-color, #f1f3f5); padding: 16px; border-radius: 8px; font-family: monospace; overflow-x: auto; }
+    ul { padding-left: 18px; }
+    @media (max-width: 600px) {
+      .email-header, .email-body, .footer { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="email-header">
+      <h1>{{ app_name }} Security Alert</h1>
+    </div>
+    <div class="email-body">
+      <div class="section">
+        <p>Hi {{ full_name or 'there' }},</p>
+        {% block intro %}{% endblock %}
+      </div>
+      {% block content %}{% endblock %}
+      <div class="section">
+        <p>If you did not perform this action, please contact support immediately at <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+      </div>
+      <div class="footer">
+        <p>{{ app_name }} | {{ website_url }}</p>
+        <p>Sent on {{ login_time }}</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

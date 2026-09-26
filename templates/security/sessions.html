@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Active Sessions{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Active Sessions</h3>
+  <table class="table table-sm">
+    <thead><tr><th>Token</th><th>IP</th><th>Agent</th><th>Created</th><th>Last Active</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td class="font-monospace">{{ s.session_token[:8] }}...</td>
+        <td>{{ s.ip_address }}</td>
+        <td>{{ s.user_agent[:60] }}</td>
+        <td>{{ s.created_at }}</td>
+        <td>{{ s.last_active_at }}</td>
+        <td>
+          <form method="post" action="{{ url_for('security.sessions_revoke') }}" style="display:inline">
+            <input type="hidden" name="session_token" value="{{ s.session_token }}" />
+            <button class="btn btn-sm btn-danger">Revoke</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No active sessions.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <form method="post" action="{{ url_for('security.sessions_revoke_all') }}">
+    <button class="btn btn-warning">Revoke all sessions</button>
+  </form>
+  <a class="btn btn-link mt-2" href="{{ url_for('security.dashboard') }}">Back</a>
+</div>
+{% endblock %}

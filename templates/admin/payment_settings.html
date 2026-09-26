@@ -1,0 +1,80 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block admin_title %}Payment Settings{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+    <div>
+        <h2 class="mb-1">Payment Settings</h2>
+        <p class="text-muted mb-0">UPI details shown to students on the paid-course checkout page.</p>
+    </div>
+    <a href="{{ url_for('admin.payments') }}" class="btn btn-sm btn-outline-primary">View Payments</a>
+</div>
+
+{% include "payments/_flash.html" %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="post" action="{{ url_for('admin.payment_settings') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="upiId">UPI ID</label>
+                        <input type="text" id="upiId" name="upi_id" class="form-control" maxlength="100"
+                               value="{{ settings.upi_id if settings and settings.upi_id else '' }}" placeholder="example@upi">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="accountName">Account Name</label>
+                        <input type="text" id="accountName" name="account_name" class="form-control" maxlength="150"
+                               value="{{ settings.account_name if settings and settings.account_name else '' }}" placeholder="My LMS">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Current QR Code</label>
+                        <div>
+                            {% if settings and settings.qr_code_path %}
+                            <img src="{{ url_for('static', filename=settings.qr_code_path) }}" alt="Current UPI QR code" class="img-fluid border rounded-3 p-2 bg-white" style="max-width: 220px;">
+                            {% else %}
+                            <div class="alert alert-light border mb-0">No QR code uploaded yet.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="qrCode">Upload New QR Code</label>
+                        <input type="file" id="qrCode" name="qr_code" class="form-control" accept="image/png,image/jpeg,image/webp">
+                        <div class="form-text">PNG, JPG or WEBP, up to {{ max_qr_mb }} MB. The current QR is kept until the new one is saved successfully.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="paymentInstructions">Payment Instructions</label>
+                        <textarea id="paymentInstructions" name="payment_instructions" class="form-control" rows="4" maxlength="2000"
+                                  placeholder="{{ default_instructions }}">{{ settings.payment_instructions if settings and settings.payment_instructions else '' }}</textarea>
+                        <div class="form-text">Leave blank to use the default instructions.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h6 class="mb-2">How verification works</h6>
+                <ol class="small text-muted ps-3 mb-3">
+                    <li>Students scan this QR / pay this UPI ID for the course price.</li>
+                    <li>They submit the UTR and a screenshot.</li>
+                    <li>You confirm the credit in your UPI/bank account, then approve or reject in <a href="{{ url_for('admin.payments') }}">Payments</a>.</li>
+                </ol>
+                {% if settings and settings.updated_at %}
+                <p class="small text-muted mb-0">Last updated {{ settings.updated_at }}{% if settings.updated_by_name %} by {{ settings.updated_by_name }}{% endif %}.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

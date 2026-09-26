@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Monitoring{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Activity Monitoring</h2>
+    <p class="text-muted mb-0">Recent platform activity across registrations, enrollments, submissions, and exams.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-0">
+                <div class="p-4 border-bottom">
+                    <h5 class="mb-0">Recent Registrations</h5>
+                    <p class="text-muted small mb-0">New student accounts</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Email</th>
+                                <th>Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recent_registrations %}
+                            <tr>
+                                <td>{{ row.full_name }}</td>
+                                <td>{{ row.email }}</td>
+                                <td>{{ row.created_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">No recent registrations.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-0">
+                <div class="p-4 border-bottom">
+                    <h5 class="mb-0">Recent Enrollments</h5>
+                    <p class="text-muted small mb-0">Students joining courses</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                                <th>Enrolled</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recent_enrollments %}
+                            <tr>
+                                <td>{{ row.student_name }}</td>
+                                <td>{{ row.course_title }}</td>
+                                <td><span class="badge bg-info text-uppercase">{{ row.status }}</span></td>
+                                <td>{{ row.enrolled_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No recent enrollments.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-0">
+                <div class="p-4 border-bottom">
+                    <h5 class="mb-0">Recent Assignment Submissions</h5>
+                    <p class="text-muted small mb-0">Latest student submissions</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Assignment</th>
+                                <th>Course</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recent_submissions %}
+                            <tr>
+                                <td>{{ row.student_name }}</td>
+                                <td>{{ row.assignment_title }}</td>
+                                <td>{{ row.course_title }}</td>
+                                <td>{{ row.submitted_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No recent submissions.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-0">
+                <div class="p-4 border-bottom">
+                    <h5 class="mb-0">Recent Exam Attempts</h5>
+                    <p class="text-muted small mb-0">Student exam activity</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student</th>
+                                <th>Exam</th>
+                                <th>Course</th>
+                                <th>Status</th>
+                                <th>When</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recent_exam_attempts %}
+                            <tr>
+                                <td>{{ row.student_name }}</td>
+                                <td>{{ row.exam_title }}</td>
+                                <td>{{ row.course_title }}</td>
+                                <td><span class="badge bg-{{ 'success' if row.status == 'submitted' else 'warning' }} text-uppercase">{{ row.status }}</span></td>
+                                <td>{{ row.submitted_at or row.started_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No recent exam attempts.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

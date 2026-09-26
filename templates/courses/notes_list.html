@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Course Notes{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Notes for {{ course.title }}</h2>
+    <p class="text-muted mb-0">Browse and download notes uploaded for this course.</p>
+</div>
+
+<div class="mb-4">
+    <a href="{{ url_for('courses.available_courses') }}" class="btn btn-outline-secondary btn-sm">Back to Courses</a>
+</div>
+
+<div class="row g-4 mt-1">
+    {% for note in notes %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <h5 class="mb-2">{{ note.title }}</h5>
+                <p class="text-muted mb-2">{{ note.description or 'No description' }}</p>
+                <p class="mb-2 small text-muted">Uploaded: {{ note.uploaded_at }}</p>
+                {% if note.summary %}
+                <div class="alert alert-light border small mb-3">
+                    <strong>Summary</strong>
+                    <p class="mb-0 mt-2">{{ note.summary }}</p>
+                </div>
+                {% endif %}
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('courses.download_note', note_id=note.id) }}" class="btn btn-primary btn-sm">Download</a>
+                    <a href="{{ note.file_path }}" target="_blank" class="btn btn-outline-secondary btn-sm">Open</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-light">No notes available for this course.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

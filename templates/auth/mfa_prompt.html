@@ -1,0 +1,20 @@
+{% extends 'auth_base.html' %}
+{% block title %}MFA Verification{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Two-Factor Authentication</h3>
+  <p>Enter the code from your authenticator app or use a one-time recovery code.</p>
+  <form method="post" action="{{ url_for('auth.mfa_verify') }}">
+    <div class="mb-3">
+      <label class="form-label">Authenticator code</label>
+      <input class="form-control" name="code" placeholder="123456" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Recovery code</label>
+      <input class="form-control" name="recovery_code" placeholder="one-time code" />
+    </div>
+    <button class="btn btn-primary">Verify</button>
+  </form>
+  <a class="btn btn-link mt-3" href="{{ url_for('auth.login') }}">Back to login</a>
+</div>
+{% endblock %}

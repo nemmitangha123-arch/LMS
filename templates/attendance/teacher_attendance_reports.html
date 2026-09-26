@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <p class="text-muted small mb-1">Attendance Management</p>
+                <h2 class="mb-3">Attendance Reports</h2>
+                <p class="text-muted mb-4">Per-student attendance summary across your courses.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('attendance.teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Attendance Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="get" class="row g-3 align-items-end mb-4">
+                    <div class="col-sm-6 col-md-4">
+                        <label class="form-label">Filter by Course</label>
+                        <select name="course_id" class="form-select" onchange="this.form.submit()">
+                            <option value="">All Courses</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}" {% if selected_course_id == course.id %}selected{% endif %}>{{ course.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+
+                {% if selected_course %}
+                <p class="text-muted small mb-3">Showing students with attendance records for <strong>{{ selected_course.title }}</strong>.</p>
+                {% endif %}
+
+                {% if report_rows %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th class="text-center">Present Count</th>
+                                <th class="text-center">Absent Count</th>
+                                <th class="text-center">Attendance %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in report_rows %}
+                            <tr>
+                                <td>{{ row.student_name }}</td>
+                                <td class="text-center">{{ row.present_count or 0 }}</td>
+                                <td class="text-center">{{ row.absent_count or 0 }}</td>
+                                <td class="text-center">{{ row.attendance_percentage or 0 }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No attendance records found for the selected filter.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

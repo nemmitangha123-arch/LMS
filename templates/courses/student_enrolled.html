@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}My Enrolled Courses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">My Enrolled Courses</h2>
+        <p class="text-muted mb-0">Track the courses you are currently enrolled in.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('courses.student_payments') }}" class="btn btn-sm btn-outline-primary">My Payments</a>
+        <a href="{{ url_for('courses.student_certificates') }}" class="btn btn-sm btn-outline-primary">My Certificates</a>
+    </div>
+</div>
+
+{% include "payments/_flash.html" %}
+
+<div class="row g-4">
+    {% for course in courses %}
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h4 class="mb-2">{{ course.title }}</h4>
+                        <p class="text-muted mb-3">{{ course.description }}</p>
+                    </div>
+                    <span class="badge bg-primary text-uppercase">{{ course.status }}</span>
+                </div>
+                <p class="mb-2"><strong>Instructor:</strong> {{ course.instructor_name }}</p>
+                <p class="mb-2"><strong>Category:</strong> {{ course.category or 'Uncategorized' }}</p>
+                <p class="mb-0"><strong>Enrolled:</strong> {{ course.enrolled_at }}</p>
+                {% if course.status == 'completed' %}
+                <div class="mt-2 mb-3">
+                    {% if course.certificate_request %}
+                    <span class="badge rounded-pill {% if course.certificate_request.status == 'approved' %}bg-success{% elif course.certificate_request.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                        Certificate {{ course.certificate_request.status | title }}
+                    </span>
+                    {% else %}
+                    <form method="post" action="{{ url_for('courses.request_certificate', course_id=course.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Request Certificate</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <div class="mt-4 d-flex gap-2">
+                    <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-sm btn-outline-primary">Open Content</a>
+                    <form method="post" action="{{ url_for('courses.unenroll_course', course_id=course.id) }}" onsubmit="return confirm('{% if course.price and course.price > 0 %}This is a paid course. If you unenroll, you will need to pay again to regain access. Are you sure?{% else %}Are you sure you want to unenroll from this course?{% endif %}');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Unenroll</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-light">You are not enrolled in any course yet.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

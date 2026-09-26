@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}My Exams{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">My Exams</h2>
+    <p class="text-muted mb-0">View and attempt exams for your enrolled courses.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if exams %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Exam</th>
+                        <th>Course</th>
+                        <th>Date &amp; Time</th>
+                        <th>Duration</th>
+                        <th>Total Marks</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ exam.title }}</div>
+                            {% if exam.description %}
+                            <div class="text-muted small">{{ exam.description[:80] }}{% if exam.description|length > 80 %}...{% endif %}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ exam.course_title }}</td>
+                        <td>{{ exam.exam_datetime }}</td>
+                        <td>{{ exam.duration_minutes }} min</td>
+                        <td>{{ exam.total_marks }}</td>
+                        <td>
+                            {% if exam.attempt_status == 'submitted' %}
+                            <span class="badge text-bg-success">Submitted</span>
+                            {% elif exam.attempt_status == 'in_progress' %}
+                            <span class="badge text-bg-warning">In Progress</span>
+                            {% else %}
+                            <span class="badge text-bg-secondary">Not Started</span>
+                            {% endif %}
+                            {% if exam.attempt_status == 'submitted' %}
+                            <div class="mt-1">
+                                {% if exam.results_published %}
+                                <span class="badge text-bg-info">Result Published</span>
+                                {% else %}
+                                <span class="badge text-bg-light text-dark">Result Pending</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if exam.attempt_status == 'submitted' %}
+                            <a href="{{ url_for('exams.student_exam_result', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">View Result</a>
+                            {% elif exam.attempt_status == 'in_progress' %}
+                            <a href="{{ url_for('exams.exam_attempt', exam_id=exam.id) }}" class="btn btn-sm btn-primary">Continue Exam</a>
+                            {% else %}
+                            <form method="post" action="{{ url_for('exams.start_exam', exam_id=exam.id) }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-primary">Start Exam</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No exams are available for your enrolled courses.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Attendance{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <p class="text-muted small mb-1">Attendance Management</p>
+                <h2 class="mb-3">Teacher Attendance Dashboard</h2>
+                <p class="text-muted mb-4">Select a course to mark attendance, view records, and review your class activity.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('dashboard.teacher_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+                    <a href="{{ url_for('attendance.teacher_attendance_reports') }}" class="btn btn-outline-primary btn-sm">Attendance Reports</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.courses_managed or 0 }}</h3>
+                        <p class="text-muted mb-0">Courses Managed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.students_enrolled or 0 }}</h3>
+                        <p class="text-muted mb-0">Total Students</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.attendance_records or 0 }}</h3>
+                        <p class="text-muted mb-0">Total Attendance Records</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.average_attendance_percentage or 0 }}%</h3>
+                        <p class="text-muted mb-0">Average Attendance %</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-0">Assigned Courses</h5>
+                        <p class="text-muted small mb-0">Open the course to mark attendance or view records.</p>
+                    </div>
+                </div>
+                {% if courses %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Category</th>
+                                <th class="text-center">Students</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in courses %}
+                            <tr>
+                                <td>{{ course.title }}</td>
+                                <td>{{ course.category or 'Uncategorized' }}</td>
+                                <td class="text-center">{{ course.enrolled_students or 0 }}</td>
+                                <td class="text-center text-uppercase text-muted">{{ course.status or 'N/A' }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('attendance.teacher_mark_attendance', course_id=course.id) }}" class="btn btn-sm btn-primary">Mark Attendance</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No assigned courses found. Create a course and assign students to begin marking attendance.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

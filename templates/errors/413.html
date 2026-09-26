@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}File Too Large{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+    <div class="card shadow-sm border-0 w-100" style="max-width: 680px;">
+        <div class="card-body p-5 text-center">
+            <h1 class="display-4">413</h1>
+            <p class="lead mb-4">The file you attempted to upload is too large.</p>
+            <p class="text-muted mb-4">Uploads are limited to {{ max_size_mb }} MB. Please choose a smaller file and try again.</p>
+            <a href="{{ request.referrer or url_for('dashboard.overview') }}" class="btn btn-primary">Return to Previous Page</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

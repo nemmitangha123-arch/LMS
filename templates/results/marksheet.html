@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Marksheet — {{ marksheet.exam_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="mb-1">Marksheet</h2>
+        <p class="text-muted mb-0">{{ marksheet.course_title }} — {{ marksheet.exam_title }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('results.download_marksheet_pdf', result_id=result_id) }}" class="btn btn-primary">Download PDF</a>
+        <a href="{{ url_for('results.student_marksheets') }}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4 pb-3 border-bottom">
+            <h3 class="mb-1">ProvatSoft LMS</h3>
+            <p class="text-muted mb-0">Official Marksheet</p>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="text-muted small">Student Name</div>
+                <div class="fw-semibold">{{ marksheet.student_name }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Email</div>
+                <div>{{ marksheet.student_email }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Course</div>
+                <div>{{ marksheet.course_title }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Exam</div>
+                <div>{{ marksheet.exam_title }}</div>
+            </div>
+            <div class="col-md-6">
+                <div class="text-muted small">Published On</div>
+                <div>{{ marksheet.published_at }}</div>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Subject</th>
+                        <th class="text-center">Marks Obtained</th>
+                        <th class="text-center">Total Marks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in marksheet.subject_rows %}
+                    <tr>
+                        <td>{{ row.subject_title }}</td>
+                        <td class="text-center">{{ row.obtained_marks }}</td>
+                        <td class="text-center">{{ row.total_marks }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <th>Total Score</th>
+                        <th class="text-center">{{ marksheet.total_obtained }}</th>
+                        <th class="text-center">{{ marksheet.total_marks }}</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="card bg-light border-0">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Percentage</div>
+                        <div class="fs-4 fw-bold">{{ marksheet.percentage }}%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light border-0">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Grade</div>
+                        <div class="fs-4 fw-bold">{{ marksheet.grade }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light border-0">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Status</div>
+                        <div class="fs-4 fw-bold">{{ marksheet.result_status }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light border-0">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Total Score</div>
+                        <div class="fs-4 fw-bold">{{ marksheet.total_obtained }} / {{ marksheet.total_marks }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <h3 class="mb-3">Question-wise Performance</h3>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Answer</th>
+                            <th class="text-center">Score</th>
+                            <th class="text-center">Max Marks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if marksheet.question_breakdown %}
+                            {% for question in marksheet.question_breakdown %}
+                            <tr>
+                                <td>{{ question.question_order }}</td>
+                                <td>{{ question.question_text }}</td>
+                                <td>{{ question.answer }}</td>
+                                <td class="text-center">{{ question.marks_awarded }}</td>
+                                <td class="text-center">{{ question.total_marks }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Question breakdown not available.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

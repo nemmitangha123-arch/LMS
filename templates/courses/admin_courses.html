@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Course Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Course Management</h2>
+        <p class="text-muted mb-0">Create, edit, delete, and assign teachers to courses.</p>
+    </div>
+    <a href="{{ url_for('courses.create_course') }}" class="btn btn-primary">Create Course</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Teacher</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>
+                            <strong>{{ course.title }}</strong>
+                            <div class="text-muted small">{{ course.description[:120] }}{% if course.description|length > 120 %}...{% endif %}</div>
+                        </td>
+                        <td>{{ course.category or '-' }}</td>
+                        <td><span class="badge bg-secondary text-uppercase">{{ course.status }}</span></td>
+                        <td>{{ course.instructor_name or 'Unassigned' }}</td>
+                        <td>{{ course.created_at }}</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ url_for('courses.edit_course', course_id=course.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a href="{{ url_for('courses.assign_teacher', course_id=course.id) }}" class="btn btn-sm btn-outline-secondary">Assign Teacher</a>
+                                <form method="post" action="{{ url_for('courses.delete_course', course_id=course.id) }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this course?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No courses found. Create your first course.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

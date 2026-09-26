@@ -1,0 +1,26 @@
+{% extends 'emails/security/base.html' %}
+{% block intro %}
+<p>A high-risk login attempt was detected for your {{ app_name }} account.</p>
+{% endblock %}
+{% block content %}
+  <div class="section">
+    <div class="section-title">Risk summary</div>
+    <table class="details-table">
+      <tr><th>Risk score</th><td>{{ risk_score or 'N/A' }}</td></tr>
+      <tr><th>Triggered reasons</th><td>
+        {% if reasons %}
+        <ul>{% for reason in reasons %}<li>{{ reason.replace('_',' ').title() }}</li>{% endfor %}</ul>
+        {% else %}Unknown{% endif %}
+      </td></tr>
+      <tr><th>IP address</th><td>{{ ip_address or 'Unknown' }}</td></tr>
+      <tr><th>Location</th><td>{{ location.country or 'Unknown' }}, {{ location.city or 'Unknown' }}</td></tr>
+      <tr><th>Time</th><td>{{ login_time }}</td></tr>
+    </table>
+  </div>
+  <div class="section">
+    <p>Please review your account activity and update your password if you do not recognize this login.</p>
+    {% if website_url %}
+    <p><a class="button" href="{{ website_url }}">Secure my account</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Submissions for {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Submissions</h2>
+    <p class="text-muted mb-0">Review submissions for <strong>{{ assignment.title }}</strong> in {{ assignment.course_title }}.</p>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if submissions %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Submitted At</th>
+                        <th>Status</th>
+                        <th>Marks</th>
+                        <th>Feedback</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in submissions %}
+                    <tr>
+                        <td>
+                            <strong>{{ submission.student_name }}</strong><br>
+                            <span class="text-muted small">{{ submission.student_email }}</span>
+                        </td>
+                        <td>{{ submission.submitted_at }}</td>
+                        <td><span class="badge bg-secondary text-uppercase">{{ submission.status }}</span></td>
+                        <td>{{ submission.marks_obtained or '-' }}</td>
+                        <td>{{ submission.feedback or '-' }}</td>
+                        <td>
+                            <div class="d-flex flex-column gap-2">
+                                <a href="{{ url_for('assignments.download_submission', submission_id=submission.id) }}" class="btn btn-sm btn-outline-primary">Download</a>
+                                <button class="btn btn-sm btn-outline-success" type="button" data-bs-toggle="collapse" data-bs-target="#gradeForm{{ submission.id }}">Grade</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="gradeForm{{ submission.id }}">
+                        <td colspan="6">
+                            <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="submission_id" value="{{ submission.id }}">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Marks</label>
+                                        <input type="number" name="marks_obtained" class="form-control" value="{{ submission.marks_obtained or '' }}" min="0" max="{{ assignment.max_marks }}" step="0.5">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Feedback</label>
+                                        <textarea name="feedback" class="form-control" rows="1">{{ submission.feedback or '' }}</textarea>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Status</label>
+                                        <select name="status" class="form-select">
+                                            <option value="submitted" {% if submission.status == 'submitted' %}selected{% endif %}>Submitted</option>
+                                            <option value="reviewed" {% if submission.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                                            <option value="graded" {% if submission.status == 'graded' %}selected{% endif %}>Graded</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="submit" class="btn btn-primary w-100">Save</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No submissions have been received yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

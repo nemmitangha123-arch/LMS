@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Exams{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Exams</h2>
+        <p class="text-muted mb-0">Create and manage exams for your courses.</p>
+    </div>
+    <a href="{{ url_for('exams.create_exam') }}" class="btn btn-primary">Create Exam</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        {% if exams %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Title</th>
+                        <th>Course</th>
+                        <th>Date &amp; Time</th>
+                        <th>Duration</th>
+                        <th>Total Marks</th>
+                        <th>Grading Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ exam.title }}</div>
+                            {% if exam.description %}
+                            <div class="text-muted small">{{ exam.description[:80] }}{% if exam.description|length > 80 %}...{% endif %}</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ exam.course_title }}</td>
+                        <td>{{ exam.exam_datetime }}</td>
+                        <td>{{ exam.duration_minutes }} min</td>
+                        <td>{{ exam.total_marks }}</td>
+                        <td>
+                            {% if exam.submitted_attempts > 0 %}
+                            <div class="d-flex flex-column gap-1">
+                                <span class="badge bg-success">{{ exam.graded_attempts }} / {{ exam.submitted_attempts }} Graded</span>
+                                {% if exam.pending_attempts > 0 %}
+                                <span class="badge bg-warning text-dark">{{ exam.pending_attempts }} Pending</span>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <span class="text-muted">No submissions</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="{{ url_for('exams.manage_questions', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">Manage Questions</a>
+                                <a href="{{ url_for('exams.exam_scores', exam_id=exam.id) }}" class="btn btn-sm btn-outline-secondary">View Scores</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No exams created yet. Click Create Exam to get started.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

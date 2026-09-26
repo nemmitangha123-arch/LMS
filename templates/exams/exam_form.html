@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Create Exam{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Create Exam</h2>
+    <p class="text-muted mb-0">Schedule a new exam for one of your courses.</p>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if not courses %}
+<div class="alert alert-warning">You need at least one course before creating an exam.</div>
+{% else %}
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Course</label>
+                <select name="course_id" class="form-select" required>
+                    <option value="">Select a course</option>
+                    {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Exam Title</label>
+                <input type="text" name="title" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Exam Description</label>
+                <textarea name="description" class="form-control" rows="5" required></textarea>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Duration (minutes)</label>
+                    <input type="number" name="duration_minutes" class="form-control" min="1" step="1" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Total Marks</label>
+                    <input type="number" name="total_marks" class="form-control" value="100" min="0" step="0.5" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Exam Date &amp; Time</label>
+                    <input type="datetime-local" name="exam_datetime" class="form-control" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Exam</button>
+            <a href="{{ url_for('exams.teacher_exams') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

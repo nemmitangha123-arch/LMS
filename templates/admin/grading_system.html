@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Grading System{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Grading System</h2>
+    <p class="text-muted mb-0">Manage grade ranges and thresholds.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category, message in messages %}
+<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+
+<div class="row gap-4">
+    <!-- Add Grade Form -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">Add Grade</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.add_grade') }}" id="addGradeForm">
+                    <div class="mb-3">
+                        <label class="form-label">Grade Name</label>
+                        <input type="text" name="grade" class="form-control" placeholder="e.g., A+, A, B" maxlength="5" required>
+                        <small class="form-text text-muted">1-5 characters, uppercase</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Minimum Percentage (%)</label>
+                        <input type="number" name="min_percentage" class="form-control" min="0" max="100" step="0.01" value="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Maximum Percentage (%)</label>
+                        <input type="number" name="max_percentage" class="form-control" min="0" max="100" step="0.01" value="100" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Add Grade</button>
+                </form>
+
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6 class="mb-2">Validation Rules:</h6>
+                    <ul class="small mb-0">
+                        <li>No overlapping ranges</li>
+                        <li>Max percentage ≤ 100</li>
+                        <li>Min percentage ≥ 0</li>
+                        <li>Min ≤ Max</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">Passing Percentage</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.update_passing_percentage') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Passing Percentage (%)</label>
+                        <input type="number" name="passing_percentage" class="form-control" min="0" max="100" step="0.01" value="{{ passing_percentage }}" required>
+                        <small class="form-text text-muted">Students with percentage greater than or equal to this value will pass.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Save Passing Threshold</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades List -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">Current Grades</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if grades %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Grade</th>
+                                <th>Range</th>
+                                <th>Min %</th>
+                                <th>Max %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in grades %}
+                            <tr>
+                                <td><strong>{{ grade.grade }}</strong></td>
+                                <td>
+                                    <span class="badge bg-info">{{ grade.min_percentage }}% - {{ grade.max_percentage }}%</span>
+                                </td>
+                                <td>{{ grade.min_percentage }}</td>
+                                <td>{{ grade.max_percentage }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" 
+                                                data-bs-target="#editModal{{ grade.id }}" title="Edit">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <form method="post" action="{{ url_for('admin.delete_grade', grade_id=grade.id) }}" 
+                                              style="display:inline;" onsubmit="return confirm('Delete grade {{ grade.grade }}?');">
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Edit Modal -->
+                            <div class="modal fade" id="editModal{{ grade.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Edit Grade: {{ grade.grade }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form method="post" action="{{ url_for('admin.edit_grade', grade_id=grade.id) }}">
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Grade Name</label>
+                                                    <input type="text" name="grade" class="form-control" 
+                                                           value="{{ grade.grade }}" maxlength="5" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Minimum Percentage (%)</label>
+                                                    <input type="number" name="min_percentage" class="form-control" 
+                                                           min="0" max="100" step="0.01" value="{{ grade.min_percentage }}" required>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label">Maximum Percentage (%)</label>
+                                                    <input type="number" name="max_percentage" class="form-control" 
+                                                           min="0" max="100" step="0.01" value="{{ grade.max_percentage }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-4 text-center text-muted">
+                    <p>No grades configured. Add a grade to get started.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Range Visualization -->
+        {% if grades %}
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0">Range Coverage</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for grade in grades %}
+                    <div class="col-12">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary" style="min-width: 50px;">{{ grade.grade }}</span>
+                            <div class="progress flex-grow-1" style="height: 30px;">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: {{ grade.max_percentage - grade.min_percentage }}%; margin-left: {{ grade.min_percentage }}%;"
+                                     aria-valuenow="{{ (grade.min_percentage + grade.max_percentage) / 2 }}" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    {{ grade.min_percentage }}% - {{ grade.max_percentage }}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-3 p-2 bg-light rounded">
+                    <small class="text-muted">Visual representation of grade ranges across 0-100%</small>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .progress-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+        font-size: 0.875rem;
+        color: white;
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}

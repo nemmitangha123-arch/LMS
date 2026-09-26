@@ -1,0 +1,19 @@
+{% if video.youtube_embed_id %}
+<div class="ratio ratio-16x9 mb-2">
+    <iframe
+        src="https://www.youtube.com/embed/{{ video.youtube_embed_id }}?rel=0&modestbranding=1"
+        title="{{ video.title }}"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+        loading="lazy"
+    ></iframe>
+</div>
+<p class="small text-muted mb-0">
+    Use the YouTube player settings (gear icon) to change playback speed.
+</p>
+{% else %}
+<div class="alert alert-warning small mb-0">
+    Unable to embed this video.
+    <a href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+</div>
+{% endif %}

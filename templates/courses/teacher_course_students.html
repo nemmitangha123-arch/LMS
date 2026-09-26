@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Enrolled Students{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Enrolled Students</h2>
+    <p class="text-muted mb-0">Review the students enrolled in <strong>{{ course.title }}</strong>.</p>
+</div>
+
+<div class="mb-4">
+    <a href="{{ url_for('courses.manage_course_content', course_id=course.id) }}" class="btn btn-outline-secondary btn-sm">Back to Course Content</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Enrolled At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.full_name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td><span class="badge bg-success text-uppercase">{{ student.status }}</span></td>
+                        <td>{{ student.enrolled_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">No students have enrolled in this course yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

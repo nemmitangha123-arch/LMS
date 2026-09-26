@@ -1,0 +1,22 @@
+{% extends 'emails/security/base.html' %}
+{% block intro %}
+<p>We noticed a login from a new device on your {{ app_name }} account.</p>
+{% endblock %}
+{% block content %}
+  <div class="section">
+    <div class="section-title">Login details</div>
+    <table class="details-table">
+      <tr><th>IP address</th><td>{{ ip_address or 'Unknown' }}</td></tr>
+      <tr><th>User agent</th><td>{{ user_agent or 'Unknown' }}</td></tr>
+      <tr><th>Location</th><td>{{ location.country or 'Unknown' }}, {{ location.city or 'Unknown' }}</td></tr>
+      <tr><th>Time</th><td>{{ login_time }}</td></tr>
+      <tr><th>Risk score</th><td>{{ risk_score or 'N/A' }}</td></tr>
+    </table>
+  </div>
+  <div class="section">
+    <p>If this was you, no action is needed. Otherwise, secure your account immediately.</p>
+    {% if website_url %}
+    <p><a class="button" href="{{ website_url }}">Review your account</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

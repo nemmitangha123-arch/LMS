@@ -1,0 +1,18 @@
+{% extends 'emails/security/base.html' %}
+{% block intro %}
+<p>Your {{ app_name }} recovery codes have been regenerated.</p>
+{% endblock %}
+{% block content %}
+  <div class="section">
+    <p>Below are your new one-time recovery codes. Store them securely and do not share them with anyone.</p>
+    <div class="code-box">
+      {% for code in codes %}
+      <div>{{ code }}</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">When to use recovery codes</div>
+    <p>Use these codes if you cannot access your authenticator app.</p>
+  </div>
+{% endblock %}

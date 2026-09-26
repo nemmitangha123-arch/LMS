@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="mb-1">Reports</h2>
+    <p class="text-muted mb-0">Read-only platform reports. Select a report to view details.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="mb-2">Student Report</h5>
+                <p class="text-muted small flex-grow-1">All students with enrollment summary.</p>
+                <a href="{{ url_for('admin.report_students') }}" class="btn btn-outline-primary btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="mb-2">Attendance Report</h5>
+                <p class="text-muted small flex-grow-1">Attendance records across all courses.</p>
+                <a href="{{ url_for('admin.report_attendance') }}" class="btn btn-outline-primary btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="mb-2">Result Report</h5>
+                <p class="text-muted small flex-grow-1">Published exam results and grades.</p>
+                <a href="{{ url_for('admin.report_results') }}" class="btn btn-outline-primary btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="mb-2">Course Report</h5>
+                <p class="text-muted small flex-grow-1">Courses with enrollments, assignments, and exams.</p>
+                <a href="{{ url_for('admin.report_courses') }}" class="btn btn-outline-primary btn-sm">View Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

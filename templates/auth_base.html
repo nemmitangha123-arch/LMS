@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ProvatSoft LMS{% endblock %}</title>
+    <script>
+        (function(){
+            try{
+                var t = localStorage.getItem('theme');
+                if(t === 'dark'){
+                    document.documentElement.setAttribute('data-theme','dark');
+                }
+            }catch(e){}
+        })();
+    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body class="{% block body_class %}bg-light{% endblock %} transition-theme">
+    <div class="auth-page min-vh-100 d-flex flex-column bg-light">
+        <header class="auth-header py-3 border-bottom bg-white shadow-sm">
+            <div class="container d-flex align-items-center justify-content-between">
+                <a class="d-flex align-items-center text-decoration-none text-dark fw-bold" href="{{ url_for('auth.login') }}">
+                    <i class="bi bi-mortarboard-fill fs-3 text-primary me-2"></i>
+                    <span>ProvatSoft LMS</span>
+                </a>
+                <div class="d-flex align-items-center gap-2">
+                    <button id="themeToggle" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Toggle theme">
+                        <span id="themeIcon"></span>
+                    </button>
+                    {% if request.endpoint != 'auth.login' %}
+                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('auth.login') }}">Login</a>
+                    {% endif %}
+                    {% if request.endpoint != 'auth.register' %}
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <main class="auth-main flex-fill d-flex align-items-center justify-content-center py-5">
+            <div class="{% block page_container %}container py-5{% endblock %}">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

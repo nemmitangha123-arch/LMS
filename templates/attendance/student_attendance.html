@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance History{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <p class="text-muted small mb-1">Attendance Overview</p>
+                <h2 class="mb-3">My Attendance History</h2>
+                <p class="text-muted mb-4">View your attendance percentage, course summaries, and recent records.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('dashboard.student_dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.attendance_percentage or 0 }}%</h3>
+                        <p class="text-muted mb-0">Attendance Percentage</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.total_classes or 0 }}</h3>
+                        <p class="text-muted mb-0">Total Classes</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.present_count or 0 }}</h3>
+                        <p class="text-muted mb-0">Present</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 text-center">
+                        <h3 class="mb-1">{{ stats.absent_count or 0 }}</h3>
+                        <p class="text-muted mb-0">Absent</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-0">Course Attendance Summary</h5>
+                        <p class="text-muted small mb-0">Percentage by enrolled course.</p>
+                    </div>
+                </div>
+                {% if course_summary %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th class="text-center">Total</th>
+                                <th class="text-center">Present</th>
+                                <th class="text-center">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in course_summary %}
+                            <tr>
+                                <td>{{ course.course_title }}</td>
+                                <td class="text-center">{{ course.total_classes or 0 }}</td>
+                                <td class="text-center">{{ course.present_count or 0 }}</td>
+                                <td class="text-center">{{ course.attendance_percentage or 0 }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">You have no attendance records yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-0">Attendance History by Date</h5>
+                        <p class="text-muted small mb-0">All attendance records, newest first.</p>
+                    </div>
+                </div>
+                {% if attendance_history %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Course</th>
+                                <th class="text-center">Status</th>
+                                <th>Marked At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance_history %}
+                            <tr>
+                                <td>{{ record.class_date }}</td>
+                                <td>{{ record.course_title }}</td>
+                                <td class="text-capitalize text-center">{{ record.status }}</td>
+                                <td>{{ record.marked_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-light mb-0">No recent attendance entries were found.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-column flex-md-row gap-3">
+            <div class="d-flex align-items-center gap-4">
+                <img src="{{ user.profile_photo or url_for('static', filename='images/default-avatar.svg') }}"
+                     class="rounded-circle border shadow-sm" width="120" height="120" alt="Profile photo"
+                     style="object-fit: cover;">
+                <div>
+                    <h2 class="mb-1">My Profile</h2>
+                    <p class="text-muted mb-0">View and manage your account details.</p>
+                </div>
+            </div>
+            <a href="{{ url_for('dashboard.overview') }}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Full name</dt>
+                    <dd class="col-sm-8">{{ user.full_name }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Email</dt>
+                    <dd class="col-sm-8">{{ user.email }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Role</dt>
+                    <dd class="col-sm-8 text-capitalize">{{ user.role }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Status</dt>
+                    <dd class="col-sm-8 text-capitalize">{{ user.status }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Member since</dt>
+                    <dd class="col-sm-8">{{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-card border-top-0 d-flex flex-wrap gap-2 px-4 pb-4">
+                <a href="{{ url_for('profile.edit') }}" class="btn btn-primary">Edit profile</a>
+                <a href="{{ url_for('profile.change_password') }}" class="btn btn-outline-primary">Change password</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

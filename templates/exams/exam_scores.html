@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Score Analysis — {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">{{ exam.title }}</h2>
+        <p class="text-muted mb-0">{{ exam.course_title }} — Score Analysis</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        {% if exam_details.results_published %}
+        <span class="badge text-bg-success">Published</span>
+        {% else %}
+        <span class="badge text-bg-secondary">Not Published</span>
+        {% endif %}
+        <a href="{{ url_for('exams.teacher_exams') }}" class="btn btn-outline-secondary">Back to Exams</a>
+    </div>
+</div>
+
+{% if publish_message %}
+<div class="alert alert-success">{{ publish_message }}</div>
+{% endif %}
+{% if publish_error %}
+<div class="alert alert-danger">{{ publish_error }}</div>
+{% endif %}
+
+{% if not exam_details.results_published %}
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h5 class="mb-1">Publish Results</h5>
+            {% if pending_grading %}
+            <p class="text-muted mb-0">Complete all subjective grading before publishing.</p>
+            {% elif not student_scores %}
+            <p class="text-muted mb-0">No submitted attempts yet.</p>
+            {% else %}
+            <p class="text-muted mb-0">Students will be able to view their scores once published.</p>
+            {% endif %}
+        </div>
+        {% if can_publish %}
+        <form method="post" action="{{ url_for('exams.publish_results', exam_id=exam.id) }}" class="m-0" onsubmit="return confirm('Publish results for all students?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary">Publish Results</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% elif exam_details.results_published_at %}
+<div class="alert alert-info">Results published on {{ exam_details.results_published_at }}.</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <div class="text-muted small">Average Score</div>
+                <div class="fs-3 fw-bold">{{ stats.average }}</div>
+                <div class="text-muted small">out of {{ total_marks }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <div class="text-muted small">Highest Score</div>
+                <div class="fs-3 fw-bold text-success">{{ stats.highest }}</div>
+                <div class="text-muted small">out of {{ total_marks }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <div class="text-muted small">Lowest Score</div>
+                <div class="fs-3 fw-bold text-danger">{{ stats.lowest }}</div>
+                <div class="text-muted small">out of {{ total_marks }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4 text-center">
+                <div class="text-muted small">Pass Percentage</div>
+                <div class="fs-3 fw-bold">{{ stats.pass_percentage }}%</div>
+                <div class="text-muted small">pass mark: {{ stats.pass_mark }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Student Scores</h5>
+            <span class="text-muted small">{{ stats.submitted_count }} submission{% if stats.submitted_count != 1 %}s{% endif %}</span>
+        </div>
+
+        {% if student_scores %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                        <th>Submitted At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in student_scores %}
+                    <tr>
+                        <td class="fw-semibold">{{ row.student_name }}</td>
+                        <td>{{ row.student_email }}</td>
+                        <td>{{ row.total_score }} / {{ total_marks }}</td>
+                        <td>
+                            {% if row.pending_subjective > 0 %}
+                            <span class="badge text-bg-warning">Review pending ({{ row.pending_subjective }})</span>
+                            {% else %}
+                            <span class="badge text-bg-success">Graded</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row.submitted_at or '—' }}</td>
+                        <td>
+                            {% if row.pending_subjective > 0 %}
+                            <a href="{{ url_for('exams.grade_attempt', exam_id=exam.id, attempt_id=row.attempt_id) }}" class="btn btn-sm btn-outline-primary">Review</a>
+                            {% else %}
+                            <a href="{{ url_for('exams.grade_attempt', exam_id=exam.id, attempt_id=row.attempt_id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-light mb-0">No submitted attempts yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

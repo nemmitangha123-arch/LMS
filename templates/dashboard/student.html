@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+    .student-kpi .kpi-icon-wrap {
+        width: 1.75rem;
+        height: 1.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+    }
+    .student-stat-tile {
+        border-radius: 0.375rem;
+        padding: 0.35rem 0.5rem;
+    }
+    .student-result-score {
+        min-width: 2.75rem;
+        font-size: 0.8rem;
+    }
+    .student-progress-stat {
+        border: 1px solid var(--bs-border-color);
+        border-radius: 0.375rem;
+        padding: 0.5rem 0.25rem;
+    }
+    .student-notification-item {
+        border-left: 3px solid transparent;
+        border-radius: 0.25rem;
+        padding: 0.5rem 0.65rem;
+        margin-bottom: 0.35rem;
+        background: var(--card-bg);
+        color: var(--text-color);
+        border: 1px solid var(--border-color);
+    }
+    .student-notification-item p {
+        color: var(--text-color);
+    }
+    .student-notification-item:last-child { margin-bottom: 0; }
+    .student-notification-item.type-assignment { border-left-color: var(--bs-warning); }
+    .student-notification-item.type-attendance { border-left-color: var(--bs-danger); }
+    .student-notification-item.type-class { border-left-color: var(--bs-primary); }
+    .student-planner-item,
+    .student-suggestion-item {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--bs-border-color-translucent);
+    }
+    .student-planner-item:last-child,
+    .student-suggestion-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .student-empty-state {
+        text-align: center;
+        padding: 1rem 0.5rem;
+        color: var(--bs-secondary-color);
+    }
+    .student-empty-state .bi { font-size: 1.75rem; opacity: 0.45; }
+</style>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3 d-flex flex-wrap align-items-center gap-2 gap-md-3">
+                <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 2.5rem; height: 2.5rem;">
+                    <i class="bi bi-person-badge text-primary" aria-hidden="true"></i>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <p class="text-muted small mb-0"><i class="bi bi-hand-thumbs-up me-1" aria-hidden="true"></i>Welcome back</p>
+                    <h1 class="h4 mb-0">{{ full_name }}</h1>
+                    <p class="text-muted small mb-0 mt-1">Courses, assignments, classes, and progress — all in one place.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-1 ms-lg-auto">
+                    <a href="{{ url_for('courses.enrolled_courses') }}" class="btn btn-primary btn-sm"><i class="bi bi-journal-bookmark me-1" aria-hidden="true"></i>Courses</a>
+                    <a href="{{ url_for('assignments.student_assignments') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>Assignments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <h6 class="mb-2 d-flex align-items-center gap-1"><i class="bi bi-speedometer2 text-primary" aria-hidden="true"></i>Quick Stats</h6>
+                <div class="row g-2 student-kpi">
+                    <div class="col-4">
+                        <div class="student-stat-tile bg-primary bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="kpi-icon-wrap rounded bg-primary bg-opacity-25 text-white"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold small">{{ stats.courses_enrolled or 0 }}</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Enrolled</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-stat-tile bg-warning bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="kpi-icon-wrap rounded bg-warning bg-opacity-25 text-dark"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold small">{{ stats.assignments_due or 0 }}</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Due</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-stat-tile bg-success bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="kpi-icon-wrap rounded bg-success bg-opacity-25 text-white"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold small">{{ stats.upcoming_classes or 0 }}</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Classes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-stat-tile bg-info bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="kpi-icon-wrap rounded bg-info bg-opacity-25 text-white"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold small">{{ stats.notes_uploaded or 0 }}</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Notes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-stat-tile bg-danger bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="kpi-icon-wrap rounded bg-danger bg-opacity-25 text-white"><i class="bi bi-play-circle" aria-hidden="true"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold small">{{ stats.videos_available or 0 }}</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Videos</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-stat-tile bg-secondary bg-opacity-10 d-flex align-items-center gap-1">
+                            <span class="kpi-icon-wrap rounded bg-secondary bg-opacity-25 text-white"><i class="bi bi-check2-square" aria-hidden="true"></i></span>
+                            <div class="min-w-0 lh-sm">
+                                <div class="fw-semibold small">{{ stats.attendance_percentage or 0 }}%</div>
+                                <div class="text-muted" style="font-size: 0.65rem;">Attend.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2 pt-2 border-top">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="text-muted"><i class="bi bi-person-check me-1" aria-hidden="true"></i>Attendance</span>
+                        <span class="fw-semibold">{{ stats.attendance_percentage or 0 }}%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ stats.attendance_percentage or 0 }}%;" aria-valuenow="{{ stats.attendance_percentage or 0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <div class="text-end text-muted mt-1" style="font-size: 0.7rem;">{{ stats.attendance_total_classes or 0 }} classes recorded</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-4 col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h6 class="mb-0"><i class="bi bi-journal-bookmark text-primary me-1" aria-hidden="true"></i>Enrolled Courses</h6>
+                        <p class="text-muted small mb-0">Your active classes.</p>
+                    </div>
+                    <a href="{{ url_for('courses.enrolled_courses') }}" class="btn btn-outline-secondary btn-sm py-0 px-2">See all</a>
+                </div>
+                {% if enrolled_courses %}
+                <div class="list-group list-group-flush">
+                    {% for course in enrolled_courses %}
+                    <div class="list-group-item px-0 py-2 border-0 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="min-w-0">
+                                <h6 class="mb-0 small">{{ course.title }}</h6>
+                                <p class="mb-0 text-muted" style="font-size: 0.75rem;"><i class="bi bi-tag me-1" aria-hidden="true"></i>{{ course.category or 'Uncategorized' }}</p>
+                            </div>
+                            <a href="{{ url_for('courses.course_detail', course_id=course.id) }}" class="btn btn-sm btn-primary py-0 px-2 flex-shrink-0">Open</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="student-empty-state">
+                    <i class="bi bi-journal-x d-block mb-1" aria-hidden="true"></i>
+                    <p class="small mb-0">No active courses yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h6 class="mb-0"><i class="bi bi-camera-video text-success me-1" aria-hidden="true"></i>Upcoming Classes</h6>
+                        <p class="text-muted small mb-0">Next live sessions.</p>
+                    </div>
+                    <a href="{{ url_for('attendance.student_attendance') }}" class="btn btn-outline-secondary btn-sm py-0 px-2">Attendance</a>
+                </div>
+                {% if upcoming_classes %}
+                <div class="list-group list-group-flush">
+                    {% for cls in upcoming_classes %}
+                    {% set meeting_link = cls.meeting_link or (cls.location if cls.location and cls.location.lower().startswith('https://') else none) %}
+                    <div class="list-group-item px-0 py-2 border-0 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 small">{{ cls.title }}</h6>
+                                <p class="mb-1 text-muted" style="font-size: 0.75rem;">{{ cls.course_title }}</p>
+                                <div class="d-flex flex-wrap gap-2" style="font-size: 0.7rem;">
+                                    <span class="text-muted"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ cls.class_date }}{% if cls.start_time %} {{ cls.start_time }}{% endif %}{% if cls.end_time %} - {{ cls.end_time }}{% endif %}</span>
+                                </div>
+                            </div>
+                            {% if meeting_link %}
+                            <a href="{{ meeting_link }}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm py-0 px-2">Join Class</a>
+                            {% else %}
+                            <div class="text-end">
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" disabled>Join Class</button>
+                                <p class="text-muted mb-0 mt-1" style="font-size: 0.65rem;">Meeting link not available yet</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="student-empty-state py-3">
+                    <i class="bi bi-calendar2-week d-block mb-2" aria-hidden="true"></i>
+                    <p class="small fw-semibold mb-1">No classes scheduled soon</p>
+                    <p class="small mb-2 opacity-75">When your instructor adds sessions, they will appear here.</p>
+                    <a href="{{ url_for('attendance.student_attendance') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-check me-1" aria-hidden="true"></i>View attendance</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-12">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h6 class="mb-0"><i class="bi bi-trophy text-warning me-1" aria-hidden="true"></i>Results &amp; Scores</h6>
+                        <p class="text-muted small mb-0">Latest graded assignments.</p>
+                    </div>
+                    <a href="{{ url_for('results.student_marksheets') }}" class="btn btn-outline-secondary btn-sm py-0 px-2">Marksheets</a>
+                </div>
+                {% if recent_results %}
+                <div class="list-group list-group-flush">
+                    {% for result in recent_results %}
+                    {% set obtained = result.marks_obtained or 0 %}
+                    {% set maximum = result.max_marks or 0 %}
+                    {% set pct = ((obtained / maximum) * 100)|round(0)|int if maximum else 0 %}
+                    <div class="list-group-item px-0 py-2 border-0 border-bottom">
+                        <div class="d-flex align-items-start gap-2">
+                            <div class="flex-grow-1 min-w-0">
+                                <h6 class="mb-0 small text-truncate">{{ result.assignment_title }}</h6>
+                                <p class="mb-1 text-muted" style="font-size: 0.75rem;">{{ result.course_title }}</p>
+                                {% if maximum %}
+                                <div class="progress" style="height: 4px;">
+                                    <div class="progress-bar {% if pct >= 75 %}bg-success{% elif pct >= 50 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ pct }}%;" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="text-center flex-shrink-0">
+                                <span class="badge rounded-pill student-result-score {% if maximum and pct >= 75 %}text-bg-success{% elif maximum and pct >= 50 %}text-bg-warning{% elif maximum %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
+                                    {{ obtained }}{% if maximum %}<span class="opacity-75">/{{ maximum }}</span>{% endif %}
+                                </span>
+                                {% if maximum %}<div class="text-muted mt-1" style="font-size: 0.65rem;">{{ pct }}%</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="student-empty-state">
+                    <i class="bi bi-clipboard-data d-block mb-1" aria-hidden="true"></i>
+                    <p class="small mb-0">No graded assignments yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h6 class="mb-0"><i class="bi bi-graph-up-arrow text-primary me-1" aria-hidden="true"></i>Learning Progress</h6>
+                        <p class="text-muted small mb-0">Assignment completion across courses.</p>
+                    </div>
+                    <span class="badge text-bg-primary">{{ progress_percentage }}%</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="progress flex-grow-1" style="height: 10px;">
+                        <div class="progress-bar progress-bar-striped" role="progressbar" style="width: {{ progress_percentage }}%;" aria-valuenow="{{ progress_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <p class="small text-muted mb-2 mb-md-2" style="font-size: 0.75rem;">Based on submitted assignments in your enrolled courses.</p>
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="student-progress-stat">
+                            <i class="bi bi-journal-bookmark text-primary d-block mb-1" aria-hidden="true"></i>
+                            <div class="fw-semibold small">{{ stats.courses_enrolled or 0 }}</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Courses</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-progress-stat">
+                            <i class="bi bi-send-check text-success d-block mb-1" aria-hidden="true"></i>
+                            <div class="fw-semibold small">{{ submitted_assignments or 0 }}</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Submitted</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="student-progress-stat">
+                            <i class="bi bi-person-check text-info d-block mb-1" aria-hidden="true"></i>
+                            <div class="fw-semibold small">{{ stats.attendance_percentage or 0 }}%</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">Attendance</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h6 class="mb-0"><i class="bi bi-bell text-danger me-1" aria-hidden="true"></i>Notifications</h6>
+                        <p class="text-muted small mb-0">Important updates for your learning.</p>
+                    </div>
+                    {% if notifications %}<span class="badge rounded-pill text-bg-danger">{{ notifications|length }}</span>{% endif %}
+                </div>
+                {% if notifications %}
+                <div>
+                    {% for note in notifications %}
+                    <div class="student-notification-item type-{{ note.type|default('info') }}">
+                        <div class="d-flex gap-2 align-items-start">
+                            {% if note.type == 'assignment' %}
+                            <i class="bi bi-file-earmark-text text-warning flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            {% elif note.type == 'attendance' %}
+                            <i class="bi bi-exclamation-triangle text-danger flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            {% elif note.type == 'class' %}
+                            <i class="bi bi-calendar-event text-primary flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            {% else %}
+                            <i class="bi bi-info-circle text-secondary flex-shrink-0 mt-1" aria-hidden="true"></i>
+                            {% endif %}
+                            <p class="mb-0 small">{{ note.message }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="student-empty-state py-2">
+                    <i class="bi bi-bell-slash d-block mb-1 text-success" aria-hidden="true"></i>
+                    <p class="small mb-0">You're all caught up for now.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-2">
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h6 class="mb-0"><i class="bi bi-list-check text-success me-1" aria-hidden="true"></i>Study Planner</h6>
+                        <p class="text-muted small mb-0">Daily goals to stay on track.</p>
+                    </div>
+                    <a href="{{ url_for('dashboard.study_planner') }}" class="btn btn-outline-secondary btn-sm py-0 px-2"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Manage</a>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted">Progress</small>
+                        <small class="text-muted">{{ planner_completed_tasks }} / {{ planner_total_tasks }} completed</small>
+                    </div>
+                    <div class="progress" style="height: 0.5rem;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ planner_completion_percentage }}%;" aria-valuenow="{{ planner_completion_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <div>
+                    {% if planner_tasks %}
+                        {% for task in planner_tasks %}
+                        <div class="student-planner-item d-flex justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-start gap-2 min-w-0">
+                                {% if task.status == 'completed' %}
+                                <i class="bi bi-check-circle-fill text-success flex-shrink-0" aria-hidden="true"></i>
+                                {% elif task.status == 'in_progress' %}
+                                <i class="bi bi-arrow-repeat text-warning flex-shrink-0" aria-hidden="true"></i>
+                                {% else %}
+                                <i class="bi bi-circle text-secondary flex-shrink-0" aria-hidden="true"></i>
+                                {% endif %}
+                                <div class="min-w-0">
+                                    <p class="mb-0 small {% if task.status == 'completed' %}text-muted text-decoration-line-through{% endif %}">{{ task.task_title }}</p>
+                                    <small class="text-muted">{{ task.due_date or 'No due date' }}</small>
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill {% if task.status == 'completed' %}text-bg-success{% elif task.status == 'in_progress' %}text-bg-warning text-dark{% else %}text-bg-secondary{% endif %}" style="font-size: 0.65rem;">{{ task.status.replace('_', ' ') | title }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-light mb-0">No study planner tasks yet. Add a task to begin.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-3">
+                <div class="mb-2">
+                    <h6 class="mb-0"><i class="bi bi-lightbulb text-warning me-1" aria-hidden="true"></i>Personalized Suggestions</h6>
+                    <p class="text-muted small mb-0">Tips tailored to your progress.</p>
+                </div>
+                <div>
+                    {% for suggestion in suggestions %}
+                    <div class="student-suggestion-item d-flex align-items-start gap-2">
+                        <span class="rounded-circle bg-warning bg-opacity-10 d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 1.5rem; height: 1.5rem;">
+                            <i class="bi bi-stars text-warning" style="font-size: 0.7rem;" aria-hidden="true"></i>
+                        </span>
+                        <p class="mb-0 small">{{ suggestion }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

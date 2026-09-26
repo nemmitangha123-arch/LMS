@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}All Courses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">All Courses</h2>
+        <p class="text-muted mb-0">Browse and manage every course in the system.</p>
+    </div>
+    <a href="{{ url_for('courses.create_course') }}" class="btn btn-primary">Create New Course</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Teacher</th>
+                        <th>Template</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">{{ course.title }}</div>
+                            <div class="text-muted small">{{ course.description[:140] }}{% if course.description|length > 140 %}...{% endif %}</div>
+                        </td>
+                        <td>{{ course.category or 'Uncategorized' }}</td>
+                        <td><span class="badge bg-{{ 'success' if course.status == 'published' else 'warning' if course.status == 'draft' else 'secondary' }} text-uppercase">{{ course.status }}</span></td>
+                        <td>{{ course.instructor_name or 'Unassigned' }}</td>
+                        <td>{{ course.certificate_template_name or 'Default' }}</td>
+                        <td>{{ course.created_at }}</td>
+                        <td class="text-end">
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('courses.admin_course_detail', course_id=course.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                <a href="{{ url_for('courses.edit_course', course_id=course.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No courses are available yet. Create a course to start building curriculum.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
