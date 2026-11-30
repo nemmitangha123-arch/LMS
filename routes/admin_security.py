@@ -1,8 +1,4 @@
 import os
-
-print("ADMIN_SECURITY FILE:")
-print(__file__)
-
 import csv
 import io
 from flask import Blueprint, render_template, request, redirect, url_for, flash, Response, current_app
@@ -80,8 +76,6 @@ def overview():
         "high_risk_chart": build_chart(high_risk_by_day),
         "vpn_chart": build_chart(vpn_by_day),
     }
-    print("overview route reached")
-    print(context)
     return render_template("admin/security/overview.html", **context)
 
 
@@ -128,8 +122,6 @@ def events():
         cursor = conn.cursor(dictionary=True)
         cursor.execute(f"SELECT SQL_CALC_FOUND_ROWS l.id, l.user_id, l.ip_address, l.occurred_at, COALESCE(l.country, 'Unknown') as country, COALESCE(l.city, 'Unknown') as city, l.risk_score, l.status, l.browser, l.operating_system, l.user_agent, u.full_name, u.email FROM login_audit_logs l LEFT JOIN users u ON l.user_id = u.id {where_sql} ORDER BY l.occurred_at DESC LIMIT %s OFFSET %s", tuple(params + [per_page, offset]))
         rows = cursor.fetchall()
-        print("ROWS:", rows)
-        print("COUNT:", len(rows))
 
         if export:
             return _csv_response(rows, ["id", "user_id", "full_name", "email", "occurred_at", "ip_address", "browser", "operating_system", "status", "risk_score", "country", "city"], "login_audit_events.csv")

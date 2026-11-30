@@ -8,16 +8,7 @@
     <p class="text-muted mb-0">Manage grade ranges and thresholds.</p>
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, message in messages %}
-<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-{% endfor %}
-{% endif %}
-{% endwith %}
+{# Flash messages are rendered once by base.html (_flash_messages.html). #}
 
 <div class="row gap-4">
     <!-- Add Grade Form -->
@@ -28,6 +19,7 @@
             </div>
             <div class="card-body">
                 <form method="post" action="{{ url_for('admin.add_grade') }}" id="addGradeForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label class="form-label">Grade Name</label>
                         <input type="text" name="grade" class="form-control" placeholder="e.g., A+, A, B" maxlength="5" required>
@@ -65,6 +57,7 @@
             </div>
             <div class="card-body">
                 <form method="post" action="{{ url_for('admin.update_passing_percentage') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label class="form-label">Passing Percentage (%)</label>
                         <input type="number" name="passing_percentage" class="form-control" min="0" max="100" step="0.01" value="{{ passing_percentage }}" required>
@@ -112,6 +105,7 @@
                                         </button>
                                         <form method="post" action="{{ url_for('admin.delete_grade', grade_id=grade.id) }}" 
                                               style="display:inline;" onsubmit="return confirm('Delete grade {{ grade.grade }}?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <button type="submit" class="btn btn-outline-danger" title="Delete">
                                                 <i class="bi bi-trash"></i> Delete
                                             </button>
@@ -129,6 +123,7 @@
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
                                         <form method="post" action="{{ url_for('admin.edit_grade', grade_id=grade.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <div class="modal-body">
                                                 <div class="mb-3">
                                                     <label class="form-label">Grade Name</label>

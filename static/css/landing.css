@@ -2,7 +2,6 @@
     --bg: var(--bg-color);
     --white: var(--card-bg);
     --text: var(--text-color);
-    --muted: var(--muted);
     --primary: #0d6efd;
     --border: var(--border-color);
     --shadow: 0 28px 80px rgba(13, 110, 253, 0.12);
@@ -633,4 +632,41 @@ html[data-theme="dark"] .feature-card,
 html[data-theme="dark"] .hero-image-wrapper,
 html[data-theme="dark"] .cta-panel {
     transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+/* ---------- Hero actions + scroll reveal ---------- */
+.hero-actions .btn-lg {
+    min-width: 11rem;
+}
+
+.hero-actions .btn-outline-primary {
+    background: var(--landing-card-bg);
+}
+
+.reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.feature-card:focus-within {
+    border-color: rgba(13, 110, 253, 0.35);
+}
+
+@media (max-width: 575px) {
+    .hero-actions .btn-lg {
+        width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    .feature-card {
+        min-height: 0;
+        padding: 1.5rem;
+    }
 }

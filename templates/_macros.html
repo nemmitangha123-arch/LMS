@@ -1,0 +1,26 @@
+{# Shared UI macros. Usage:
+   {% from "_macros.html" import empty_state %}
+   {{ empty_state('bi-journal-x', 'No courses yet', 'Explanation text.', url_for('...'), 'Action label') }}
+#}
+{% macro empty_state(icon, title, text=None, action_url=None, action_label=None, compact=False) -%}
+<div class="empty-state{% if compact %} empty-state-compact{% endif %}">
+    <div class="empty-state-icon" aria-hidden="true"><i class="bi {{ icon }}"></i></div>
+    <p class="empty-state-title">{{ title }}</p>
+    {% if text %}<p class="empty-state-text mb-0">{{ text }}</p>{% endif %}
+    {% if action_url and action_label %}
+    <a href="{{ action_url }}" class="btn btn-primary btn-sm">{{ action_label }}</a>
+    {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% set s = (status or '')|lower %}
+{% set tone = {
+    'active': 'success', 'approved': 'success', 'completed': 'success', 'published': 'success',
+    'present': 'success', 'verified': 'success', 'graded': 'success', 'submitted': 'primary',
+    'pending': 'warning', 'pending_verification': 'warning', 'not_submitted': 'secondary', 'in_progress': 'warning', 'late': 'warning', 'draft': 'secondary',
+    'rejected': 'danger', 'absent': 'danger', 'dropped': 'secondary', 'inactive': 'secondary',
+    'archived': 'secondary'
+}.get(s, 'secondary') %}
+<span class="badge badge-soft-{{ tone }}">{{ s.replace('_', ' ')|title }}</span>
+{%- endmacro %}

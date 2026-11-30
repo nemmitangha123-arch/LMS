@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}Enrolled Students{% endblock %}
 
@@ -29,7 +30,7 @@
                     <tr>
                         <td>{{ student.full_name }}</td>
                         <td>{{ student.email }}</td>
-                        <td><span class="badge bg-success text-uppercase">{{ student.status }}</span></td>
+                        <td>{{ status_badge(student.status) }}</td>
                         <td>{{ student.enrolled_at }}</td>
                     </tr>
                     {% else %}

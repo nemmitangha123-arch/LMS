@@ -1,9 +1,9 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}Teacher Dashboard{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
     .teacher-kpi .card-body { min-height: 0; }
     .teacher-kpi .kpi-icon-wrap {
@@ -14,12 +14,6 @@
         justify-content: center;
         flex-shrink: 0;
     }
-    .dashboard-header {
-        min-height: 180px;
-    }
-    .dashboard-header .btn {
-        min-width: 140px;
-    }
     .dashboard-panel .card-body {
         padding: 0.85rem;
     }
@@ -28,7 +22,7 @@
         margin-bottom: 0.3rem;
     }
     .dashboard-panel .card-body p.text-muted.small {
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-panel .list-group-item {
         border: 0;
@@ -39,26 +33,22 @@
         padding: 0.5rem 0.65rem;
         vertical-align: middle;
     }
-    .dashboard-panel .btn-sm {
-        padding: 0.25rem 0.55rem;
-        font-size: 0.75rem;
-    }
     .dashboard-panel .card-title {
         font-size: 0.92rem;
     }
     .dashboard-panel .small {
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-panel .text-end small {
-        font-size: 0.68rem;
+        font-size: 0.75rem;
     }
     .stat-tile {
-        border-radius: 0.375rem;
-        padding: 0.35rem 0.5rem;
+        border-radius: 0.6rem;
+        padding: 0.55rem 0.6rem;
     }
     .stat-tile .icon-box {
-        width: 1.75rem;
-        height: 1.75rem;
+        width: 2rem;
+        height: 2rem;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -70,7 +60,7 @@
         line-height: 1;
     }
     .stat-tile .stat-label {
-        font-size: 0.65rem;
+        font-size: 0.75rem;
     }
     .schedule-item .btn {
         min-width: 110px;
@@ -97,7 +87,7 @@
     </div>
     <div class="col-12 col-xl-4">
         <div class="card shadow-sm border-0 h-100">
-            <div class="card-body p-2">
+            <div class="card-body p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
                         <h6 class="mb-1"><i class="bi bi-speedometer2 text-primary me-1"></i>Quick Stats</h6>
@@ -270,7 +260,7 @@
                                         <p class="mb-1 text-muted small">{{ submission.student_name }}</p>
                                         <p class="mb-0 small text-muted">Submitted {{ submission.submitted_at }}</p>
                                     </div>
-                                    <span class="badge bg-{{ 'warning' if submission.status == 'submitted' else 'success' }} text-uppercase">{{ submission.status or 'N/A' }}</span>
+                                    {% if submission.status %}{{ status_badge(submission.status) }}{% else %}<span class="text-muted small">—</span>{% endif %}
                                 </div>
                             </div>
                             {% endfor %}

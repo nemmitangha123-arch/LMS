@@ -1,34 +1,49 @@
 {% extends 'base.html' %}
+{% from "_macros.html" import empty_state %}
 {% block title %}Active Sessions{% endblock %}
 {% block content %}
-<div class="container mt-4">
-  <h3>Active Sessions</h3>
-  <table class="table table-sm">
-    <thead><tr><th>Token</th><th>IP</th><th>Agent</th><th>Created</th><th>Last Active</th><th>Actions</th></tr></thead>
-    <tbody>
-      {% for s in sessions %}
-      <tr>
-        <td class="font-monospace">{{ s.session_token[:8] }}...</td>
-        <td>{{ s.ip_address }}</td>
-        <td>{{ s.user_agent[:60] }}</td>
-        <td>{{ s.created_at }}</td>
-        <td>{{ s.last_active_at }}</td>
-        <td>
-          <form method="post" action="{{ url_for('security.sessions_revoke') }}" style="display:inline">
-            <input type="hidden" name="session_token" value="{{ s.session_token }}" />
-            <button class="btn btn-sm btn-danger">Revoke</button>
-          </form>
-        </td>
-      </tr>
-      {% else %}
-      <tr><td colspan="6">No active sessions.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-
-  <form method="post" action="{{ url_for('security.sessions_revoke_all') }}">
-    <button class="btn btn-warning">Revoke all sessions</button>
-  </form>
-  <a class="btn btn-link mt-2" href="{{ url_for('security.dashboard') }}">Back</a>
+<div class="page-header">
+  <div>
+    <h2>Active Sessions</h2>
+    <p class="text-muted">Devices currently signed in to your account. Revoke any session you don't recognise.</p>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('security.dashboard') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Back to Security</a>
 </div>
+
+{% if sessions %}
+<div class="card shadow-sm border-0 mb-3">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Session</th><th>IP Address</th><th>Device / Browser</th><th>Created</th><th>Last Active</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td class="font-monospace small">{{ s.session_token[:8] }}…</td>
+            <td>{{ s.ip_address }}</td>
+            <td class="small text-muted" style="max-width: 22rem;">{{ s.user_agent[:60] }}</td>
+            <td class="small">{{ s.created_at }}</td>
+            <td class="small">{{ s.last_active_at }}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('security.sessions_revoke') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="session_token" value="{{ s.session_token }}" />
+                <button class="btn btn-sm btn-outline-danger">Revoke</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('security.sessions_revoke_all') }}" onsubmit="return confirm('Sign out of every session, including this one?');">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Revoke all sessions</button>
+</form>
+{% else %}
+{{ empty_state('bi-display', 'No active sessions', 'Sessions appear here when you sign in from a browser or device.') }}
+{% endif %}
 {% endblock %}

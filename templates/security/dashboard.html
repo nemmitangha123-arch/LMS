@@ -27,6 +27,7 @@
       </form>
       {% if mfa_enabled %}
       <form action="{{ url_for('security.mfa_disable') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-danger">Disable MFA</button>
       </form>
       {% endif %}

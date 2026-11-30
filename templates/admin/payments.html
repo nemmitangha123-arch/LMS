@@ -1,4 +1,5 @@
 {% extends 'admin/base_admin.html' %}
+{% from "_macros.html" import status_badge, empty_state %}
 
 {% block admin_title %}Payments{% endblock %}
 
@@ -64,9 +65,7 @@
                         <td class="font-monospace small">{{ payment.utr_number }}</td>
                         <td class="small">{{ payment.created_at }}</td>
                         <td>
-                            <span class="badge rounded-pill {% if payment.status == 'approved' %}bg-success{% elif payment.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
-                                {{ payment.status|title }}
-                            </span>
+                            {{ status_badge(payment.status) }}
                             {% if payment.verified_at %}
                             <div class="small text-muted mt-1">{{ payment.verified_at }}{% if payment.verified_by_name %} by {{ payment.verified_by_name }}{% endif %}</div>
                             {% endif %}
@@ -105,7 +104,11 @@
             </table>
         </div>
         {% else %}
-        <div class="alert alert-light mb-0">No payments found{% if status_filter != 'all' %} with status "{{ status_filter }}"{% endif %}.</div>
+        {% if status_filter != 'all' %}
+        {{ empty_state('bi-receipt', 'No ' ~ status_filter ~ ' payments', 'No payments found with status "' ~ status_filter ~ '".', url_for('admin.payments'), 'Show all payments') }}
+        {% else %}
+        {{ empty_state('bi-receipt', 'No payment submissions', 'Student payments will appear here for verification once they are submitted.') }}
+        {% endif %}
         {% endif %}
     </div>
 </div>

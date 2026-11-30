@@ -334,7 +334,6 @@ def _otp_request_count(cursor, user_id):
         (user_id, OTP_RATE_LIMIT_MINUTES),
     )
     row = cursor.fetchone()
-    print("OTP COUNT ROW:", row)
     return int(row["count"]) if row else 0
 
 
@@ -763,9 +762,6 @@ def otp_verify():
 
     if request.method == "POST":
         otp_code = request.form.get("otp_code", "").strip()
-        print("FORM:", dict(request.form))
-        print("OTP CODE:", repr(otp_code))
-        print("REMEMBER DEVICE:", request.form.get("remember_device"))
         remember_device = True if request.form.get("remember_device") else False
         user_id = session.get("otp_user_id")
         ip = request.headers.get("X-Forwarded-For", request.remote_addr)

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
 
 {% block title %}My Payments{% endblock %}
 
@@ -60,7 +61,7 @@
             </table>
         </div>
         {% else %}
-        <div class="alert alert-light mb-0">You have not submitted any payments yet.</div>
+        {{ empty_state('bi-wallet2', 'No payments yet', 'You have not submitted any payments yet.', url_for('courses.available_courses'), 'Browse Courses') }}
         {% endif %}
     </div>
 </div>

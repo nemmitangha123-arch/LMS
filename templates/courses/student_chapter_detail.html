@@ -21,13 +21,7 @@
     <a href="{{ url_for('courses.student_subject_detail', course_id=course.id, subject_id=subject.id) }}" class="btn btn-outline-secondary btn-sm">← Back to Subject</a>
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, message in messages %}
-<div class="alert alert-{{ category }}">{{ message }}</div>
-{% endfor %}
-{% endif %}
-{% endwith %}
+{# Flash messages are rendered once by base.html (_flash_messages.html). #}
 
 <section class="mb-5">
     <h4 class="mb-3">Notes</h4>

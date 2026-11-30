@@ -3,15 +3,7 @@
 {% block title %}Manage Teachers{% endblock %}
 
 {% block content %}
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-<div class="mb-3">
-    {% for category, message in messages %}
-    <div class="alert alert-{{ category }} mb-2">{{ message }}</div>
-    {% endfor %}
-</div>
-{% endif %}
-{% endwith %}
+{# Flash messages are rendered once by base.html (_flash_messages.html). #}
 
 <nav aria-label="breadcrumb" class="mb-4">
     <ol class="breadcrumb bg-transparent p-0 mb-0">

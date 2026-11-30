@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge, empty_state %}
 
 {% block title %}Submissions for {{ assignment.title }}{% endblock %}
 
@@ -35,7 +36,7 @@
                             <span class="text-muted small">{{ submission.student_email }}</span>
                         </td>
                         <td>{{ submission.submitted_at }}</td>
-                        <td><span class="badge bg-secondary text-uppercase">{{ submission.status }}</span></td>
+                        <td>{{ status_badge(submission.status) }}</td>
                         <td>{{ submission.marks_obtained or '-' }}</td>
                         <td>{{ submission.feedback or '-' }}</td>
                         <td>
@@ -79,7 +80,7 @@
             </table>
         </div>
         {% else %}
-        <div class="alert alert-light mb-0">No submissions have been received yet.</div>
+        {{ empty_state('bi-inbox', 'No submissions yet', 'No submissions have been received yet.') }}
         {% endif %}
     </div>
 </div>

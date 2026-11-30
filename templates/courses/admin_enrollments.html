@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}Enrollment Overview{% endblock %}
 
@@ -40,7 +41,7 @@
                         <td>{{ enrollment.student_name }}</td>
                         <td>{{ enrollment.student_email }}</td>
                         <td>{{ enrollment.teacher_name or 'Unassigned' }}</td>
-                        <td><span class="badge bg-info text-uppercase">{{ enrollment.status }}</span></td>
+                        <td>{{ status_badge(enrollment.status) }}</td>
                         <td>
                             {% if enrollment.payment_id %}
                             <span class="badge bg-success">Paid {{ enrollment.paid_amount|money(enrollment.paid_currency) }}</span>

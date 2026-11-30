@@ -1,10 +1,2 @@
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, message in messages %}
-<div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-{% endfor %}
-{% endif %}
-{% endwith %}
+{# Flash messages are rendered once by base.html via _flash_messages.html; this include is kept so
+   existing templates keep working. Rendering them here as well would show each message twice. #}

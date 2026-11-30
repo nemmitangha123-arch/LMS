@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
 
 {% block title %}My Exams{% endblock %}
 
@@ -73,7 +74,7 @@
             </table>
         </div>
         {% else %}
-        <div class="alert alert-light mb-0">No exams are available for your enrolled courses.</div>
+        {{ empty_state('bi-file-earmark-text', 'No exams available', 'No exams are available for your enrolled courses.') }}
         {% endif %}
     </div>
 </div>

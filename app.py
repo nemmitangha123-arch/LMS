@@ -22,6 +22,7 @@ from services import security as security_service
 from services.payments import format_money
 from routes.security import security_bp
 from routes.admin_security import admin_security_bp
+from utils.static_versioning import init_static_versioning
 
 csrf = CSRFProtect()
 
@@ -54,6 +55,9 @@ def create_app() -> Flask:
 
     # {{ course.price|money(course.currency) }} -> "₹999"
     app.add_template_filter(format_money, "money")
+
+    # url_for('static', filename='x.css') -> /static/x.css?v=<mtime>
+    init_static_versioning(app)
 
     @app.route("/")
     def index():
@@ -214,6 +218,19 @@ def create_app() -> Flask:
             "errors/413.html",
             max_size_mb=Config.MAX_CONTENT_LENGTH // (1024 * 1024),
         ), 413
+
+    # Branded error pages (presentation only; status codes are unchanged).
+    @app.errorhandler(403)
+    def handle_forbidden(error):
+        return render_template("errors/403.html"), 403
+
+    @app.errorhandler(404)
+    def handle_not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def handle_server_error(error):
+        return render_template("errors/500.html"), 500
 
     @app.before_request
     def _update_session_activity():

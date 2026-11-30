@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
 
 {% block title %}My Certificates{% endblock %}
 
@@ -32,6 +33,6 @@
     {% endfor %}
 </div>
 {% else %}
-<div class="alert alert-light">No issued certificates yet.</div>
+{{ empty_state('bi-patch-check', 'No certificates yet', 'No issued certificates yet.', url_for('courses.enrolled_courses'), 'View My Courses') }}
 {% endif %}
 {% endblock %}

@@ -3,11 +3,10 @@
 {% block title %}Student Dashboard{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
     .student-kpi .kpi-icon-wrap {
-        width: 1.75rem;
-        height: 1.75rem;
+        width: 2rem;
+        height: 2rem;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -15,8 +14,8 @@
         font-size: 0.9rem;
     }
     .student-stat-tile {
-        border-radius: 0.375rem;
-        padding: 0.35rem 0.5rem;
+        border-radius: 0.6rem;
+        padding: 0.55rem 0.6rem;
     }
     .student-result-score {
         min-width: 2.75rem;
@@ -84,55 +83,55 @@
                 <div class="row g-2 student-kpi">
                     <div class="col-4">
                         <div class="student-stat-tile bg-primary bg-opacity-10 d-flex align-items-center gap-1">
-                            <span class="kpi-icon-wrap rounded bg-primary bg-opacity-25 text-white"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
+                            <span class="kpi-icon-wrap rounded bg-primary bg-opacity-25 text-primary"><i class="bi bi-journal-bookmark" aria-hidden="true"></i></span>
                             <div class="min-w-0 lh-sm">
                                 <div class="fw-semibold small">{{ stats.courses_enrolled or 0 }}</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">Enrolled</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Enrolled</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="student-stat-tile bg-warning bg-opacity-10 d-flex align-items-center gap-1">
-                            <span class="kpi-icon-wrap rounded bg-warning bg-opacity-25 text-dark"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                            <span class="kpi-icon-wrap rounded bg-warning bg-opacity-25 text-warning-emphasis"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
                             <div class="min-w-0 lh-sm">
                                 <div class="fw-semibold small">{{ stats.assignments_due or 0 }}</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">Due</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Due</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="student-stat-tile bg-success bg-opacity-10 d-flex align-items-center gap-1">
-                            <span class="kpi-icon-wrap rounded bg-success bg-opacity-25 text-white"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                            <span class="kpi-icon-wrap rounded bg-success bg-opacity-25 text-success"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
                             <div class="min-w-0 lh-sm">
                                 <div class="fw-semibold small">{{ stats.upcoming_classes or 0 }}</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">Classes</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Classes</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="student-stat-tile bg-info bg-opacity-10 d-flex align-items-center gap-1">
-                            <span class="kpi-icon-wrap rounded bg-info bg-opacity-25 text-white"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+                            <span class="kpi-icon-wrap rounded bg-info bg-opacity-25 text-info"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
                             <div class="min-w-0 lh-sm">
                                 <div class="fw-semibold small">{{ stats.notes_uploaded or 0 }}</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">Notes</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Notes</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="student-stat-tile bg-danger bg-opacity-10 d-flex align-items-center gap-1">
-                            <span class="kpi-icon-wrap rounded bg-danger bg-opacity-25 text-white"><i class="bi bi-play-circle" aria-hidden="true"></i></span>
+                            <span class="kpi-icon-wrap rounded bg-danger bg-opacity-25 text-danger"><i class="bi bi-play-circle" aria-hidden="true"></i></span>
                             <div class="min-w-0 lh-sm">
                                 <div class="fw-semibold small">{{ stats.videos_available or 0 }}</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">Videos</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Videos</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="student-stat-tile bg-secondary bg-opacity-10 d-flex align-items-center gap-1">
-                            <span class="kpi-icon-wrap rounded bg-secondary bg-opacity-25 text-white"><i class="bi bi-check2-square" aria-hidden="true"></i></span>
+                            <span class="kpi-icon-wrap rounded bg-secondary bg-opacity-25 text-secondary"><i class="bi bi-check2-square" aria-hidden="true"></i></span>
                             <div class="min-w-0 lh-sm">
                                 <div class="fw-semibold small">{{ stats.attendance_percentage or 0 }}%</div>
-                                <div class="text-muted" style="font-size: 0.65rem;">Attend.</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Attend.</div>
                             </div>
                         </div>
                     </div>
@@ -215,7 +214,7 @@
                             {% else %}
                             <div class="text-end">
                                 <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" disabled>Join Class</button>
-                                <p class="text-muted mb-0 mt-1" style="font-size: 0.65rem;">Meeting link not available yet</p>
+                                <p class="text-muted mb-0 mt-1" style="font-size: 0.75rem;">Meeting link not available yet</p>
                             </div>
                             {% endif %}
                         </div>
@@ -265,7 +264,7 @@
                                 <span class="badge rounded-pill student-result-score {% if maximum and pct >= 75 %}text-bg-success{% elif maximum and pct >= 50 %}text-bg-warning{% elif maximum %}text-bg-danger{% else %}text-bg-secondary{% endif %}">
                                     {{ obtained }}{% if maximum %}<span class="opacity-75">/{{ maximum }}</span>{% endif %}
                                 </span>
-                                {% if maximum %}<div class="text-muted mt-1" style="font-size: 0.65rem;">{{ pct }}%</div>{% endif %}
+                                {% if maximum %}<div class="text-muted mt-1" style="font-size: 0.75rem;">{{ pct }}%</div>{% endif %}
                             </div>
                         </div>
                     </div>
@@ -403,7 +402,7 @@
                                     <small class="text-muted">{{ task.due_date or 'No due date' }}</small>
                                 </div>
                             </div>
-                            <span class="badge rounded-pill {% if task.status == 'completed' %}text-bg-success{% elif task.status == 'in_progress' %}text-bg-warning text-dark{% else %}text-bg-secondary{% endif %}" style="font-size: 0.65rem;">{{ task.status.replace('_', ' ') | title }}</span>
+                            <span class="badge rounded-pill {% if task.status == 'completed' %}text-bg-success{% elif task.status == 'in_progress' %}text-bg-warning text-dark{% else %}text-bg-secondary{% endif %}" style="font-size: 0.75rem;">{{ task.status.replace('_', ' ') | title }}</span>
                         </div>
                         {% endfor %}
                     {% else %}

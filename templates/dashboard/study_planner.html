@@ -36,6 +36,7 @@
                 </div>
 
                 <form action="{{ url_for('dashboard.study_planner_add') }}" method="post" class="row g-2 mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="col-lg-7">
                         <label class="form-label visually-hidden" for="task_title">Task</label>
                         <input id="task_title" name="task_title" type="text" class="form-control" placeholder="New task title" required>
@@ -74,6 +75,7 @@
 
                         <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
                             <form action="{{ url_for('dashboard.study_planner_toggle', task_id=task.id) }}" method="post" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <input type="hidden" name="action" value="{{ 'pending' if task.status == 'completed' else 'complete' }}">
                                 <button type="submit" class="btn btn-sm btn-outline-{{ 'secondary' if task.status == 'completed' else 'success' }}">
                                     {{ 'Mark Incomplete' if task.status == 'completed' else 'Mark Complete' }}
@@ -83,6 +85,7 @@
                             <details class="d-inline">
                                 <summary class="btn btn-sm btn-outline-primary">Edit</summary>
                                 <form action="{{ url_for('dashboard.study_planner_update', task_id=task.id) }}" method="post" class="row g-2 align-items-end mt-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <div class="col-12">
                                         <label class="form-label visually-hidden" for="task_title_{{ task.id }}">Task</label>
                                         <input id="task_title_{{ task.id }}" name="task_title" type="text" class="form-control form-control-sm" value="{{ task.task_title }}" required>
@@ -103,7 +106,8 @@
                                         <button type="submit" class="btn btn-primary btn-sm">Save</button>
                                     </div>
                                 </form>
-                                <form id="delete-task-{{ task.id }}" action="{{ url_for('dashboard.study_planner_delete', task_id=task.id) }}" method="post"></form>
+                                <form id="delete-task-{{ task.id }}" action="{{ url_for('dashboard.study_planner_delete', task_id=task.id) }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
                                 <button form="delete-task-{{ task.id }}" type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
                             </details>
                         </div>

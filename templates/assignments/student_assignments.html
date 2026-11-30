@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge, empty_state %}
 
 {% block title %}My Assignments{% endblock %}
 
@@ -29,7 +30,7 @@
                         <td>{{ item.title }}</td>
                         <td>{{ item.course_title }}</td>
                         <td>{{ item.due_date }}</td>
-                        <td><span class="badge bg-secondary text-uppercase">{{ item.submission_status or 'Not Submitted' }}</span></td>
+                        <td>{{ status_badge(item.submission_status or 'not_submitted') }}</td>
                         <td>
                             {% if item.submission_id %}
                             <a href="{{ url_for('assignments.student_download_submission', submission_id=item.submission_id) }}" class="btn btn-sm btn-outline-primary">Download</a>
@@ -62,7 +63,7 @@
             </table>
         </div>
         {% else %}
-        <div class="alert alert-light mb-0">No assignments are available for your enrolled courses.</div>
+        {{ empty_state('bi-clipboard-check', 'No assignments yet', 'No assignments are available for your enrolled courses.') }}
         {% endif %}
     </div>
 </div>

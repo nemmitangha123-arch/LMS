@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
 
 {% block title %}Attendance History{% endblock %}
 
@@ -87,7 +88,7 @@
                     </table>
                 </div>
                 {% else %}
-                <div class="alert alert-light mb-0">You have no attendance records yet.</div>
+                {{ empty_state('bi-calendar-x', 'No attendance records', 'You have no attendance records yet.') }}
                 {% endif %}
             </div>
         </div>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}Student Report{% endblock %}
 
@@ -33,7 +34,7 @@
                         <td><strong>{{ row.full_name }}</strong></td>
                         <td>{{ row.email }}</td>
                         <td>{{ row.phone or '—' }}</td>
-                        <td><span class="badge bg-{{ 'success' if row.status == 'active' else 'warning' }} text-uppercase">{{ row.status }}</span></td>
+                        <td>{{ status_badge(row.status) }}</td>
                         <td>{{ row.total_enrollments }}</td>
                         <td>{{ row.active_enrollments or 0 }}</td>
                         <td>{{ row.completed_enrollments or 0 }}</td>

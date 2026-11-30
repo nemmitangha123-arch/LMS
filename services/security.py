@@ -201,7 +201,6 @@ def log_login_attempt(user_id: Optional[int], ip: str, user_agent: str, status: 
     connection = get_db_connection()
     try:
         cursor = connection.cursor()
-        print(f"LOGIN AUDIT INSERT START - Browser: {browser}, OS: {operating_system}")
         try:
             cursor.execute(
                 "INSERT INTO login_audit_logs (user_id, occurred_at, ip_address, user_agent, browser, operating_system, status, risk_score, country, city, latitude, longitude, device_fingerprint_hash, additional_info) VALUES (%s, NOW(), %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
@@ -222,9 +221,9 @@ def log_login_attempt(user_id: Optional[int], ip: str, user_agent: str, status: 
                 ),
             )
             connection.commit()
-            print(f"LOGIN AUDIT INSERT SUCCESS - User: {user_id}, Status: {status}, IP: {ip}")
-        except Exception as e:
-            print(f"LOGIN AUDIT INSERT FAILED: {e}")
+        except Exception:
+            # Status only: never log IPs, user agents, form data or credentials here.
+            current_app.logger.exception("Failed to write login audit record (status=%s)", status)
             connection.rollback()
             raise
     finally:
@@ -289,15 +288,9 @@ def create_risk_alert_if_needed(user_id: Optional[int], risk: dict):
     except Exception:
         score = 0.0
 
-    print("RISK DATA:", risk)
-    print("RISK SCORE:", score)
-
     threshold = current_app.config.get("SECURITY_RISK_ALERT_THRESHOLD", 70.0)
-    print("THRESHOLD:", threshold)
 
     if score >= threshold and user_id:
-        print("INSERTING RISK ALERT")
-
         connection = get_db_connection()
         try:
             cursor = connection.cursor()
@@ -312,7 +305,7 @@ def create_risk_alert_if_needed(user_id: Optional[int], risk: dict):
                 )
             )
             connection.commit()
-            print("RISK ALERT INSERTED")
+            current_app.logger.info("High-risk login alert recorded for user id %s (score %.0f)", user_id, score)
         finally:
             close_db_connection(connection)
 

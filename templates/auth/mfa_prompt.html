@@ -5,6 +5,7 @@
   <h3>Two-Factor Authentication</h3>
   <p>Enter the code from your authenticator app or use a one-time recovery code.</p>
   <form method="post" action="{{ url_for('auth.mfa_verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
       <label class="form-label">Authenticator code</label>
       <input class="form-control" name="code" placeholder="123456" />

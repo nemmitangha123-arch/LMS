@@ -1,0 +1,16 @@
+{# Shared flash-message stack. Rendered once by base.html; later calls find the queue empty. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-stack" role="status" aria-live="polite">
+    {% for category, message in messages %}
+    {% set level = {'message': 'info', 'error': 'danger'}.get(category, category) %}
+    {% set icon = {'success': 'bi-check-circle-fill', 'danger': 'bi-exclamation-octagon-fill', 'warning': 'bi-exclamation-triangle-fill'}.get(level, 'bi-info-circle-fill') %}
+    <div class="alert alert-{{ level }} alert-dismissible fade show" role="alert">
+        <i class="bi {{ icon }}" aria-hidden="true"></i>
+        <div class="flex-grow-1">{{ message }}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}All Courses{% endblock %}
 
@@ -34,7 +35,7 @@
                             <div class="text-muted small">{{ course.description[:140] }}{% if course.description|length > 140 %}...{% endif %}</div>
                         </td>
                         <td>{{ course.category or 'Uncategorized' }}</td>
-                        <td><span class="badge bg-{{ 'success' if course.status == 'published' else 'warning' if course.status == 'draft' else 'secondary' }} text-uppercase">{{ course.status }}</span></td>
+                        <td>{{ status_badge(course.status) }}</td>
                         <td>{{ course.instructor_name or 'Unassigned' }}</td>
                         <td>{{ course.certificate_template_name or 'Default' }}</td>
                         <td>{{ course.created_at }}</td>

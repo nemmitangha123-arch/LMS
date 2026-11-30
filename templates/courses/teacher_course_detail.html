@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 
 
@@ -58,13 +59,7 @@
 
 {% endif %}
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, message in messages %}
-<div class="alert alert-{{ category }}">{{ message }}</div>
-{% endfor %}
-{% endif %}
-{% endwith %}
+{# Flash messages are rendered once by base.html (_flash_messages.html). #}
 
 <div class="row gy-4">
 
@@ -72,7 +67,7 @@
 
         <div class="card shadow-sm border-0 mb-4">
 
-            <img src="{{ course.thumbnail_url or '/static/images/course-default.png' }}" class="card-img-top" alt="Course thumbnail">
+            <img src="{{ course.thumbnail_url or url_for('static', filename='images/course-default.svg') }}" class="card-img-top" alt="Course thumbnail">
 
             <div class="card-body">
 
@@ -92,7 +87,7 @@
 
                     <strong>Status</strong>
 
-                    <div><span class="badge bg-{{ 'success' if course.status == 'published' else 'warning' if course.status == 'draft' else 'secondary' }} text-uppercase">{{ course.status }}</span></div>
+                    <div>{{ status_badge(course.status) }}</div>
 
                 </div>
 

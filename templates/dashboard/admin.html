@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}Admin Dashboard{% endblock %}
 
@@ -286,7 +287,7 @@
                             <div>
                                 <h6 class="mb-1">{{ course.title }}</h6>
                                 <p class="mb-1 text-muted small">{{ course.instructor_name or 'Unassigned' }}</p>
-                                <span class="badge bg-secondary text-uppercase">{{ course.status }}</span>
+                                {{ status_badge(course.status) }}
                             </div>
                             <small class="text-muted">{{ course.created_at }}</small>
                         </div>
@@ -311,6 +312,18 @@
             var enrollmentData = {{ enrollment_trend | tojson | safe }};
             var certificateData = {{ certificate_trend | tojson | safe }};
             var registrationData = {{ registration_trend | tojson | safe }};
+
+            // Theme-aware axis colours (the LMS tokens differ in light and dark mode).
+            var rootStyle = getComputedStyle(document.documentElement);
+            var tickColor = rootStyle.getPropertyValue('--muted').trim() || '#64748b';
+            var gridColor = rootStyle.getPropertyValue('--border-color').trim() || 'rgba(0,0,0,0.06)';
+            function shortDate(value) {
+                var raw = labels[value] || '';
+                var parts = raw.split('-');
+                if (parts.length !== 3) { return raw; }
+                var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+            }
 
             function createChart(ctx, label, data, borderColor, bgColor) {
                 return new Chart(ctx, {
@@ -339,12 +352,14 @@
                         scales: {
                             x: {
                                 grid: { display: false },
-                                ticks: { color: 'rgba(33,37,41,0.7)' }
+                                border: { color: gridColor },
+                                ticks: { color: tickColor, maxRotation: 0, autoSkipPadding: 12, callback: shortDate }
                             },
                             y: {
                                 beginAtZero: true,
-                                grid: { color: 'rgba(0,0,0,0.05)' },
-                                ticks: { color: 'rgba(33,37,41,0.7)' }
+                                grid: { color: gridColor },
+                                border: { display: false },
+                                ticks: { color: tickColor, precision: 0, maxTicksLimit: 5 }
                             }
                         }
                     }

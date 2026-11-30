@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}Students{% endblock %}
 
@@ -8,16 +9,7 @@
     <p class="text-muted mb-0">Manage student accounts and view enrollment counts.</p>
 </div>
 
-{% with messages = get_flashed_messages(with_categories=true) %}
-{% if messages %}
-{% for category, message in messages %}
-<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-{% endfor %}
-{% endif %}
-{% endwith %}
+{# Flash messages are rendered once by base.html (_flash_messages.html). #}
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
@@ -66,9 +58,7 @@
                         <td>{{ student.phone or '—' }}</td>
                         <td>{{ student.enrolled_courses }}</td>
                         <td>
-                            <span class="badge bg-{{ 'success' if student.status == 'active' else 'warning' }} text-uppercase">
-                                {{ student.status }}
-                            </span>
+                            {{ status_badge(student.status) }}
                         </td>
                         <td>{{ student.created_at }}</td>
                     </tr>
